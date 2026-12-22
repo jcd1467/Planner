@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Jack's planner</title>
+<meta name="claude:search" content="A touch-friendly daily and weekly planner dashboard for iPad. Type thoughts one per line and sort them into a schedule or list, and track top priorities, habits, water, sleep, movement, reading, mood, notes and yearly goals. Dark glass cards with an orange accent.">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--a:#f25c24;--bg:#120c0a;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.11);--fg:#f5efec;--mut:#9d918b;--big:'Big Shoulders Display',Impact,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 600px at 0 0,color-mix(in srgb,var(--a) 34%,transparent),transparent),radial-gradient(700px 600px at 100% 100%,color-mix(in srgb,var(--a) 18%,transparent),transparent),var(--bg);min-height:100vh;color:var(--fg);font:15px/1.4 Figtree,system-ui,sans-serif;padding:16px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:99px;min-height:38px;min-width:38px;padding:6px 14px;touch-action:manipulation}
+button.on,button.hot{background:var(--a);border-color:var(--a);color:#fff}
+input,textarea{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0;font-size:16px}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px}
+h2 span{color:var(--mut);letter-spacing:0;text-transform:none;font-weight:400}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto 14px}
+.brand{font:900 24px var(--big);text-transform:uppercase}.brand b{color:var(--a)}
+nav{display:flex;gap:4px;border:1px solid var(--line);border-radius:99px;padding:4px}
+nav button{border:0;background:none}nav button.on{background:#fff;color:#111}
+#clock{text-align:right;color:var(--mut);font-size:13px}
+main{max-width:1180px;margin:auto}
+.view{display:none;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.view.show{display:grid}
+.c{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;grid-column:span 4;min-width:0}
+.s3{grid-column:span 3}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:900px){.c{grid-column:span 6}.s8,.s12,.wide{grid-column:span 12}}
+@media(max-width:600px){.c{grid-column:span 12}nav button{padding:6px 9px}}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row .t{flex:1;min-width:0;overflow-wrap:anywhere}.row small{display:block;color:var(--mut)}
+.row.done .t{text-decoration:line-through;color:var(--mut)}
+.ck{width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border-radius:50%}
+.x{border:0;background:none;color:var(--mut);min-width:32px;padding:0}
+.num{font:900 56px/1 var(--big)}.num small{font-size:24px;color:var(--mut)}
+.ctr{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--a)}
+.empty{color:var(--mut);padding:6px 0}
+form.add{display:flex;gap:8px;margin-top:10px}
+.hero .date{font:900 clamp(54px,9vw,92px)/.95 var(--big);text-transform:uppercase}.hero .date b{color:var(--a)}
+.hero{display:flex;justify-content:space-between;gap:10px}
+.ring{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,#1c100c 82%,transparent 84%),conic-gradient(var(--a) calc(var(--p)*1%),var(--line) 0);font:900 30px var(--big)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 10px}.scale button{padding:4px 0;min-width:0;border-radius:10px;font-size:12px}
+.spark{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:10px}.spark div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.spark i{display:block;background:var(--a);border-radius:5px;opacity:.85}
+.day{grid-column:span 12}
+.sw{width:44px;height:44px}
+</style>
+<header>
+<div class="brand"><b>✦</b> Jack's planner</div>
+<nav id="nav"><button data-v="today" class="on">Today</button><button data-v="week">Week</button><button data-v="goals">2027</button><button data-v="notes">Notes</button><button data-v="me">Me</button></nav>
+<div id="clock"></div>
+</header>
+<main>
+<section class="view show" id="today">
+<div class="c s6 wide hero"><div><div id="dow"></div><div class="date" id="date">Today</div><strong id="hi"></strong><div id="next" class="empty"></div></div><div class="ring" id="ring" style="--p:0">0%</div></div>
+<div class="c s6 wide"><h2>Clear your head <span>one thought per line</span></h2><textarea id="dump" rows="4" placeholder="dentist tue 4pm&#10;gym every mon wed fri 7am&#10;buy flowers"></textarea><div class="ctr"><button class="hot" id="sort">Sort it →</button><span id="said" class="empty" role="status"></span></div></div>
+<div class="c"><h2>Today's plan <span id="planN"></span></h2><div id="plan"></div><form class="add" data-add="plan"><input id="addPlan" placeholder="lunch with Sam 1pm" aria-label="Add to today"><button>Add</button></form></div>
+<div class="c"><h2>Top 3 <span id="topN"></span></h2><div id="top"></div></div>
+<div class="c"><h2>Habits <span id="habN"></span></h2><div id="habits"></div><form class="add" data-add="habit"><input id="addHab" placeholder="New habit" aria-label="New habit"><button>Add</button></form></div>
+<div class="c s3"><h2>Water <span>goal 8</span></h2><div class="num" id="water"></div><div class="bar"><i id="waterB"></i></div><div class="ctr"><button data-n="water" data-d="-1">−</button><button class="hot" data-n="water" data-d="1">+</button></div></div>
+<div class="c s3"><h2>Sleep <span id="sleepAvg"></span></h2><div class="num" id="sleep"></div><div class="ctr"><button data-n="sleep" data-d="-0.5">−</button><button class="hot" data-n="sleep" data-d="0.5">+</button></div><div class="spark" id="spark"></div></div>
+<div class="c s3"><h2>Move <span>goal 30 min</span></h2><div class="num" id="move"></div><div class="bar"><i id="moveB"></i></div><div class="ctr"><button class="hot" data-n="move" data-d="10">+10</button><button data-n="move" data-d="5">+5</button><button data-n="move" data-d="-5">−5</button></div></div>
+<div class="c s3"><h2>Reading <span>goal 20</span></h2><input id="book" placeholder="Book title" aria-label="Book title"><div class="num" id="pages"></div><div class="ctr"><button data-n="pages" data-d="-1">−</button><button class="hot" data-n="pages" data-d="1">+</button><button data-n="pages" data-d="5">+5</button></div></div>
+<div class="c"><h2>The list <span id="listN"></span></h2><div id="list"></div><form class="add" data-add="task"><input id="addTask" placeholder="Something to do" aria-label="Add to list"><button>Add</button></form></div>
+<div class="c"><h2>Check-in</h2>Mood<div class="scale" id="mood"></div>Energy<div class="scale" id="energy"></div></div>
+<div class="c"><h2>One line a day</h2><textarea id="line" rows="4" placeholder="What's worth remembering about today?" aria-label="One line about today"></textarea></div>
+</section>
+<section class="view" id="week"><div class="c s12"><h2>Next 7 days <span>add things with Clear your head</span></h2><div id="weekL"></div></div></section>
+<section class="view" id="goals"><div class="c s12"><h2>2027 goals <span id="left"></span></h2><div id="goalL"></div><form class="add" data-add="goal"><input id="addGoal" placeholder="A goal for 2027" aria-label="New goal"><button>Add</button></form></div></section>
+<section class="view" id="notes"><div class="c s12"><h2>Notes</h2><textarea id="note" rows="16" placeholder="Anything you want to keep" aria-label="Notes"></textarea></div></section>
+<section class="view" id="me"><div class="c s6"><h2>Color</h2><div class="ctr" id="colors"></div></div><div class="c s6"><h2>Streaks</h2><div id="streaks"></div></div><div class="c s12"><h2>Saving</h2><div id="status">Loading your planner…</div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DN=['sun','mon','tue','wed','thu','fri','sat'];
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const blank=()=>({events:[],tasks:[],top:['','',''],goals:[],habits:[{id:'gym',t:'Gym'},{id:'am',t:'Morning journal'},{id:'pm',t:'Night journal'},{id:'read',t:'Read before bed'}],note:'',book:'',color:'#f25c24'});
+let main=blank(),days={},ready=false,col=null,now=new Date();
+
+function parse(text,fallbackToday){
+  let s=text.trim(),time=null,date=null,repeat=null,m;
+  const tm=/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i;
+  if(m=s.match(tm)){let h=+m[1]%12;if(m[3].toLowerCase()=='pm')h+=12;if(+m[1]<=12){time=String(h).padStart(2,'0')+':'+(m[2]||'00');s=s.replace(m[0],'')}}
+  const dre='(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)?';
+  if(m=s.match(/\b(every\s*day|daily)\b/i)){repeat=[0,1,2,3,4,5,6];s=s.replace(m[0],'')}
+  else if(m=s.match(new RegExp('\\bevery\\s+('+dre+'(?:[\\s,&]+(?:and\\s+)?'+dre+')*)\\b','i'))){repeat=m[1].toLowerCase().split(/[\s,&]+/).filter(w=>w!='and').map(w=>DN.indexOf(w.slice(0,3)));s=s.replace(m[0],'')}
+  else if(m=s.match(/\b(today|tonight|tomorrow)\b/i)){date=key(addDays(now,/tom/i.test(m[1])?1:0));s=s.replace(m[0],'')}
+  else if(m=s.match(/\b(?:on\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues?|wed|thurs?|fri|sat)\b/i)){const w=DN.indexOf(m[1].toLowerCase().slice(0,3));date=key(addDays(now,(w-now.getDay()+7)%7));s=s.replace(m[0],'')}
+  s=s.replace(/\s+/g,' ').trim()||text.trim();
+  if(!repeat&&!date&&(time||fallbackToday))date=key(now);
+  return{id:uid(),t:s,time,date,repeat};
+}
+function place(p){ if(p.date||p.repeat){main.events.push(p);return true} main.tasks.push({id:p.id,t:p.t,done:''});return false }
+
+const day=k=>days[k]||{done:{},hab:{},water:0,sleep:0,move:0,pages:0,mood:-1,energy:-1,line:'',topDone:[]};
+const today=()=>day(key(now));
+const eventsOn=d=>main.events.filter(e=>e.date==key(d)||(e.repeat&&e.repeat.includes(d.getDay()))).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+const nice=t=>{if(!t)return'Any time';let[h,m]=t.split(':').map(Number);return(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm')};
+
+const timers={},pending={};
+function save(id){
+  const value=id=='main'?main:days[id];
+  try{localStorage.setItem('planner',JSON.stringify({main,days}))}catch(e){}
+  if(!col)return;
+  pending[id]=true;clearTimeout(timers[id]);
+  timers[id]=setTimeout(async()=>{try{await col.doc(id).set(JSON.parse(JSON.stringify(id=='main'?main:days[id])));pending[id]=false;$('status').textContent='Saved to your private planner. It follows you to any device where you open this page.'}catch(e){$('status').textContent='The last change did not save. Check your connection, then make the change again.'}},500);
+}
+const setMain=f=>{if(!ready)return;f(main);save('main');render()};
+const setDay=f=>{if(!ready)return;const k=key(now),d=JSON.parse(JSON.stringify(today()));f(d);days[k]=d;save(k);render()};
+
+const row=(done,attr,title,sub,del)=>`<div class="row${done?' done':''}"><button class="ck${done?' on':''}" ${attr} aria-pressed="${!!done}" aria-label="Done: ${esc(title)}">${done?'✓':''}</button><div class="t">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</div>${del?`<button class="x" data-del="${del}" aria-label="Remove ${esc(title)}">×</button>`:''}</div>`;
+const fill=(id,v)=>{const e=$(id);if(document.activeElement!==e&&e.value!==v)e.value=v};
+function streak(id){let n=0,d=now;if(!day(key(d)).hab[id])d=addDays(d,-1);while(day(key(d)).hab[id]){n++;d=addDays(d,-1)}return n}
+
+function render(){
+  const t=today(),ev=eventsOn(now),k=key(now);
+  document.documentElement.style.setProperty('--a',main.color);
+  $('clock').innerHTML=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'<br>'+now.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+  $('dow').textContent=now.toLocaleDateString([],{weekday:'long'});
+  $('date').innerHTML=now.toLocaleDateString('en-US',{month:'short'})+' <b>'+now.getDate()+'</b>';
+  const h=now.getHours();$('hi').textContent='Good '+(h<12?'morning':h<17?'afternoon':'evening')+', Jack.';
+  const hm=String(h).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const nx=ev.find(e=>e.time>=hm&&!t.done[e.id]);$('next').textContent=nx?`Next up: ${nx.t} at ${nice(nx.time)}.`:'Nothing else timed today.';
+  const tops=main.top.filter(Boolean).length,topD=main.top.filter((x,i)=>x&&t.topDone.includes(i)).length;
+  const habD=main.habits.filter(x=>t.hab[x.id]).length,evD=ev.filter(e=>t.done[e.id]).length;
+  const total=tops+main.habits.length+ev.length,pct=total?Math.round((topD+habD+evD)/total*100):0;
+  $('ring').style.setProperty('--p',pct);$('ring').textContent=pct+'%';
+  $('planN').textContent=evD+' of '+ev.length;
+  $('plan').innerHTML=ev.map(e=>row(t.done[e.id],`data-ev="${e.id}"`,e.t,nice(e.time)+(e.repeat?' · repeats':''),'events:'+e.id)).join('')||'<div class="empty">Open day. Add something below.</div>';
+  $('topN').textContent=topD+'/'+tops;
+  if(!$('top').children.length)$('top').innerHTML=[0,1,2].map(i=>`<div class="row"><button class="ck" data-top="${i}" aria-label="Priority ${i+1} done"></button><input id="top${i}" data-i="${i}" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}"></div>`).join('');
+  [0,1,2].forEach(i=>{fill('top'+i,main.top[i]);const b=document.querySelector(`[data-top="${i}"]`),on=t.topDone.includes(i);b.classList.toggle('on',on);b.textContent=on?'✓':'';$('top'+i).style.textDecoration=on?'line-through':''});
+  $('habN').textContent=habD+'/'+main.habits.length+' today';
+  $('habits').innerHTML=main.habits.map(x=>row(t.hab[x.id],`data-hab="${x.id}"`,x.t,streak(x.id)+' day streak','habits:'+x.id)).join('')||'<div class="empty">Add a habit below.</div>';
+  $('water').innerHTML=t.water+'<small>/8</small>';$('waterB').style.width=Math.min(100,t.water/8*100)+'%';
+  $('move').innerHTML=t.move+'<small> min</small>';$('moveB').style.width=Math.min(100,t.move/30*100)+'%';
+  $('pages').innerHTML=t.pages+'<small> pages</small>';$('sleep').innerHTML=t.sleep+'<small> h</small>';
+  const wk=[6,5,4,3,2,1,0].map(n=>addDays(now,-n)),sl=wk.map(d=>day(key(d)).sleep),logged=sl.filter(Boolean);
+  $('sleepAvg').textContent=logged.length?'avg '+(logged.reduce((a,b)=>a+b)/logged.length).toFixed(1)+'h':'';
+  $('spark').innerHTML=wk.map((d,i)=>`<div><i style="height:${Math.min(50,sl[i]*5)}px"></i>${'SMTWTFS'[d.getDay()]}</div>`).join('');
+  const open=main.tasks.filter(x=>!x.done||x.done==k);$('listN').textContent=open.filter(x=>!x.done).length+' open';
+  $('list').innerHTML=open.map(x=>row(x.done,`data-task="${x.id}"`,x.t,'','tasks:'+x.id)).join('')||'<div class="empty">All clear.</div>';
+  for(const[n,labels] of[['mood',['Rough','Low','Okay','Good','Great']],['energy',['Empty','Low','Steady','High','Full']]])$(n).innerHTML=labels.map((l,i)=>`<button class="${t[n]==i?'on':''}" data-s="${n}" data-i="${i}" aria-pressed="${t[n]==i}">${l}</button>`).join('');
+  fill('line',t.line);fill('note',main.note);fill('book',main.book);
+  $('weekL').innerHTML=[0,1,2,3,4,5,6].map(n=>{const d=addDays(now,n),l=eventsOn(d);return`<div class="row"><div style="width:96px;font:900 22px var(--big)">${d.toLocaleDateString([],{weekday:'short'})} ${d.getDate()}</div><div class="t">${l.map(e=>`${esc(nice(e.time))} · ${esc(e.t)}`).join('<br>')||'<small>Open</small>'}</div></div>`}).join('');
+  const left=Math.ceil((new Date(2027,0,1)-now)/864e5);$('left').textContent=left>0?left+' days until 2027':'';
+  $('goalL').innerHTML=main.goals.map(x=>row(x.done,`data-goal="${x.id}"`,x.t,'','goals:'+x.id)).join('')||'<div class="empty">What do you want 2027 to look like? Add your first goal.</div>';
+  $('streaks').innerHTML=main.habits.map(x=>`<div class="row"><div class="t">${esc(x.t)}</div><b>${streak(x.id)} days</b></div>`).join('');
+  $('colors').innerHTML=['#f25c24','#3b82f6','#10a36b','#8b5cf6','#b9902f'].map((c,i)=>`<button class="sw" data-color="${c}" style="background:${c};border:${main.color==c?'3px solid #fff':'0'}" aria-label="${['Orange','Blue','Green','Purple','Gold'][i]}"></button>`).join('');
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,k=key(now);
+  if(d.v){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('show',x.id==d.v));return}
+  if(b.id=='sort'){if(!ready)return;const lines=$('dump').value.split('\n').filter(x=>x.trim());if(!lines.length)return;let n=0;lines.forEach(l=>{if(place(parse(l)))n++});$('dump').value='';save('main');render();$('said').textContent=`${n} scheduled, ${lines.length-n} added to the list.`;return}
+  if(d.ev)setDay(x=>x.done[d.ev]=!x.done[d.ev]);
+  else if(d.hab)setDay(x=>x.hab[d.hab]=!x.hab[d.hab]);
+  else if(d.top)setDay(x=>{const i=+d.top;x.topDone=x.topDone.includes(i)?x.topDone.filter(y=>y!=i):[...x.topDone,i]});
+  else if(d.task)setMain(m=>{const x=m.tasks.find(y=>y.id==d.task);x.done=x.done?'':k});
+  else if(d.goal)setMain(m=>{const x=m.goals.find(y=>y.id==d.goal);x.done=!x.done});
+  else if(d.del){const[l,id]=d.del.split(':');setMain(m=>m[l]=m[l].filter(y=>y.id!=id))}
+  else if(d.n)setDay(x=>x[d.n]=Math.max(0,x[d.n]+Number(d.d)));
+  else if(d.s)setDay(x=>x[d.s]=+d.i);
+  else if(d.color)setMain(m=>m.color=d.color);
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const i=e.target.querySelector('input'),v=i.value.trim(),a=e.target.dataset.add;if(!v||!ready)return;i.value='';
+  if(a=='plan')setMain(m=>m.events.push(parse(v,true)));
+  if(a=='task')setMain(m=>m.tasks.push({id:uid(),t:v,done:''}));
+  if(a=='habit')setMain(m=>m.habits.push({id:uid(),t:v}));
+  if(a=='goal')setMain(m=>m.goals.push({id:uid(),t:v,done:false}));
+});
+document.addEventListener('input',e=>{
+  const t=e.target;if(!ready)return;
+  if(t.dataset.i!==undefined&&t.tagName=='INPUT'){main.top[+t.dataset.i]=t.value;save('main')}
+  else if(t.id=='note'||t.id=='book'){main[t.id]=t.value;save('main')}
+  else if(t.id=='line'){const k=key(now);days[k]={...today(),line:t.value};save(k)}
+});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(ready&&!document.activeElement.matches('button,input,textarea'))render()},50));
+
+function local(msg){try{const s=JSON.parse(localStorage.getItem('planner'));if(s){main={...blank(),...s.main};days=s.days||{}}}catch(e){}ready=true;$('status').textContent=msg;render()}
+async function start(){
+  render();
+  try{
+    const db=self.claude&&await claude.use('db'),user=self.claude&&await claude.use('user'),id=user&&await user.id();
+    if(!db||!id)return local('Saved on this device only. Clearing website data will erase it.');
+    const c=db.collection('data/users/'+id);
+    c.onSnapshot(s=>{
+      if(!ready&&s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+      s.docs.forEach(d=>{if(pending[d.id])return;const v=JSON.parse(JSON.stringify(d.data()));if(d.id=='main')main={...blank(),...v};else days[d.id]={...day('none'),...v}});
+      if(!ready){col=c;ready=true;$('status').textContent='Your planner syncs privately to your Claude account.'}
+      render();
+    },()=>{$('status').textContent='Could not reach your saved planner. Reload to try again.'});
+    setTimeout(()=>{if(!ready)$('hi').textContent='Still loading your planner. Reload if this stays.'},10000);
+  }catch(e){$('status').textContent='Could not load your saved planner. Reload to try again.'}
+}
+setInterval(()=>{now=new Date();if(!document.activeElement.matches('input,textarea'))render()},30000);
+window.claude?.hot?.snapshot(()=>({dump:$('dump').value}));
+window.claude?.hot?.ready?.(d=>{if(d?.dump)$('dump').value=d.dump});
+start();
+</script>
+</body>
+</html>
