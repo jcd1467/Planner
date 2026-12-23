@@ -292,9 +292,19 @@ function loadBudget(txt){
   try{const o=JSON.parse(txt.replace(/[“”]/g,'"').trim());
     if(!/^\d{4}-\d\d-\d\d$/.test(o.asOf)||!Array.isArray(o.cats)||!o.cats.length)throw 0;
     const old=main.budget.snap,num=x=>{x=+x;if(!isFinite(x))throw 0;return x};
-    const cats=o.cats.map(([n,s,l])=>{const p=old&&old.cats.find(c=>c.n==n);return{n:String(n),s:num(s),l:p?p.l:num(l)}});
-    main.budget.snap={asOf:o.asOf,income:old?old.income:num(o.income),cats,balances:(o.balances||[]).map(([n,v])=>[String(n),num(v)])};
+    const cats=o.cats.map(([n,s,l])=>{const p=old&&old.cats.find(c=>c.n==n);return{n:String(n),s:num(s),l:p&&!o.reset?p.l:num(l)}});
+    main.budget.snap={asOf:o.asOf,income:old&&!o.reset?old.income:num(o.income),cats,balances:(o.balances||[]).map(([n,v])=>[String(n),num(v)])};
+    if(o.plan){if(!Array.isArray(o.plan.months))throw 0;main.budget.plan={name:String(o.plan.name),goal:num(o.plan.goal),rule:String(o.plan.rule||''),months:o.plan.months.map(([m,c,p])=>[String(m),num(c),num(p)])}}
+    if(o.cash!==undefined)main.budget.hist=[...(main.budget.hist||[]).filter(x=>x.d!=o.asOf),{d:o.asOf,c:num(o.cash)}].sort((a,b)=>a.d.localeCompare(b.d)).slice(-200);
     main.budget.log=main.budget.log.filter(x=>x.d>o.asOf);save();render();return true}catch(e){return false}}
+// Savings plan: month-end cash targets, compared with the cash in each update
+function planHTML(B){
+  const P=B.plan,Hs=B.hist||[];if(!P||!Hs.length)return'';
+  const u=n=>usd(n).replace(/\.\d\d$/,''),L=Hs[Hs.length-1],lm=L.d.slice(0,7),i=P.months.findIndex(x=>x[0]==lm),dim=new Date(+lm.slice(0,4),+lm.slice(5),0).getDate();
+  const want=i<0?null:i==0?P.months[0][1]:P.months[i-1][1]+(P.months[i][1]-P.months[i-1][1])*(+L.d.slice(8))/dim,df=want===null?0:L.c-want,ok=df>=-250,pc=Math.max(0,Math.min(100,L.c/P.goal*100));
+  return`<h2>${esc(P.name)} <span>checking and savings, minus your card, on ${wkd(L.d)}</span></h2><span class="num">${u(L.c)}</span> <span style="color:var(--mut)">of ${u(P.goal)}</span><div class="bar" style="height:12px"><i style="width:${pc}%"></i></div>
+  <div style="margin-top:8px">${L.c>=P.goal?'You hit the goal.':want===null?u(P.goal-L.c)+' to go.':ok?(df>250?u(df)+' ahead of plan. ':'On pace. ')+u(P.goal-L.c)+' to go.':'<span class="over">'+u(-df)+' behind plan.</span> '+u(P.goal-L.c)+' to go.'}</div>${P.rule?`<div style="margin-top:6px"><strong>Each payday:</strong> ${esc(P.rule)}</div>`:''}
+  <div class="tbl" style="margin-top:10px"><table style="min-width:420px"><tr><th>By the end of</th><th>Have at least</th><th>Paychecks</th><th>You had</th></tr>${P.months.map(([m,c,p])=>{const a=Hs.filter(x=>x.d.slice(0,7)==m).pop();return`<tr><td>${new Date(m+'-15T12:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})}</td><td>${u(c)}</td><td>${p||'·'}</td><td class="${a&&m<key(now).slice(0,7)?a.c>=c?'ok':'no':''}">${a?u(a.c)+' on '+wkd(a.d,{month:'short',day:'numeric'}):'·'}</td></tr>`}).join('')}</table></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0">`}
 function renderBudget(force){
   const box=$('bud'),el=document.activeElement,B=main.budget;
   if(!open$){box.innerHTML=`<h2>Budget <span>locked</span></h2><div style="text-align:center"><strong>${B?'Enter your PIN':pinNew?'Enter it again to confirm':'Choose a 4-digit PIN'}</strong><div class="pins">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('')}</div><div class="over" role="status" style="min-height:22px;margin-top:8px">${pinMsg}</div></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>btn('',`data-pin="${n}"`,n)).join('')}<span></span>${btn('',`data-pin="0"`,0)}${btn('','data-pin="del"','⌫','Delete')}</div>${B?`<div style="text-align:center">${btn('x','id="budReset"',sure?'Tap again to erase the budget':'Forgot PIN')}</div>`:''}`;return}
@@ -305,7 +315,7 @@ function renderBudget(force){
   const S=B.snap,mo=key(now).slice(0,7),lg=B.log.filter(x=>x.d.slice(0,7)==mo),same=S.asOf.slice(0,7)==mo;
   const sp=S.cats.map((c,i)=>(same?c.s:0)+lg.filter(x=>x.c==c.n).reduce((a,x)=>a+x.a,0)),tot=sp.reduce((a,b)=>a+b,0),lim=S.cats.reduce((a,c)=>a+c.l,0);
   const left=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
-  box.innerHTML=`<h2>${now.toLocaleDateString('en-US',{month:'long'})} budget ${btn('','id="budLock"','Lock')}</h2>
+  box.innerHTML=planHTML(B)+`<h2>${now.toLocaleDateString('en-US',{month:'long'})} budget ${btn('','id="budLock"','Lock')}</h2>
   <span class="stat"><span class="num">${usd(tot)}</span><small>spent of ${usd(lim)}</small></span><span class="stat"><span class="num ${lim-tot<0?'over':''}">${usd(lim-tot)}</span><small>${lim-tot<0?'over':'left'} · ${left} days to go</small></span><span class="stat"><span class="num">${usd(S.income-tot)}</span><small>monthly pay minus spending</small></span>
   <form class="add" id="budAdd" style="flex-wrap:wrap;margin:14px 0"><input id="budA" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount spent" style="flex:1 1 110px"><select id="budC" aria-label="Category" style="flex:2 1 180px;font-size:16px;border-radius:12px;padding:9px;background:#15162f;color:var(--fg);border:1px solid var(--line)">${S.cats.map(c=>`<option>${esc(c.n)}</option>`).join('')}</select><button class="hot">Add spending</button></form>
   ${S.cats.map((c,i)=>`<div class="row"><div class="t">${esc(c.n)}<div class="bar"><i class="${sp[i]>c.l?'red':''}" style="width:${c.l?Math.min(100,sp[i]/c.l*100):sp[i]?100:0}%"></i></div><small class="${sp[i]>c.l?'over':''}">${sp[i]>c.l?usd(sp[i]-c.l)+' over':usd(c.l-sp[i])+' left'}</small></div><strong>${usd(sp[i])}</strong><small>of $</small><input data-lim="${i}" type="number" inputmode="decimal" min="0" value="${c.l}" style="width:86px" aria-label="${esc(c.n)} limit"></div>`).join('')}
