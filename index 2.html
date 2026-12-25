@@ -42,7 +42,7 @@ main{max-width:1240px;margin:auto}
 .ctr{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--a)}
 .empty{color:var(--mut);padding:6px 0}
-form.add{display:flex;gap:8px;margin:10px 0 0}
+form.add{display:flex;gap:8px;margin:10px 0 0}form.add button{flex:none}.row button,.ctr button{white-space:nowrap}#pages,#protein{flex-basis:100%}input[type=time]{-webkit-appearance:none;appearance:none;min-height:42px;max-width:100%}
 .hero{display:flex;justify-content:space-between;gap:10px}.date{font:900 clamp(56px,8vw,92px)/.95 var(--big);text-transform:uppercase}.date b{color:var(--a)}
 .ring{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,#10112b 80%,transparent 82%),conic-gradient(var(--a) calc(var(--p)*1%),var(--line) 0);font:900 30px var(--big)}
 .jug{position:relative;flex:none;width:66px;height:120px;border:2px solid var(--line);border-radius:16px 16px 12px 12px;overflow:hidden}.jug i{position:absolute;left:0;right:0;bottom:0;background:var(--a);transition:height .4s}.jug b{position:absolute;right:5px;font-size:10px;line-height:1;transform:translateY(-50%);mix-blend-mode:difference}.jug b:nth-of-type(1){top:25%}.jug b:nth-of-type(2){top:50%}.jug b:nth-of-type(3){top:75%}
@@ -154,7 +154,9 @@ const blank=()=>({prayers:[],verses:[],instaG:30,budget:null,tray:[],events:[],t
 let main=blank(),days={},shifts=[],now=new Date(),rootId=null,sel=null,view={x:0,y:0,z:1};
 try{const s=JSON.parse(get('planner'));if(s){main={...blank(),...s.main};days=s.days||{};if(!s.main.since)main.color='#8c9cff'}}catch(e){}
 
-const day=k=>{const d={prayed:{},verses:[],protein:0,insta:null,out:0,run:0,done:{},hab:{},water:0,sleep:0,move:0,pages:0,bible:false,mood:-1,energy:-1,line:'',topDone:[],...days[k]};if(d.oz===undefined)d.oz=(d.water||0)*8;return d};
+// decimals like 16.9 + 16.9 + 16.9 would otherwise show as 50.699999999999996
+const r1=(n,m=10)=>Math.round((+n||0)*m)/m;
+const day=k=>{const d={prayed:{},verses:[],protein:0,insta:null,out:0,run:0,done:{},hab:{},water:0,sleep:0,move:0,pages:0,bible:false,mood:-1,energy:-1,line:'',topDone:[],...days[k]};if(d.oz===undefined)d.oz=(d.water||0)*8;for(const f of['oz','protein','pages','sleep','run'])d[f]=r1(d[f],f=='sleep'?100:10);return d};
 const today=()=>day(key(now));
 const save=()=>put('planner',JSON.stringify({main,days}));
 const setMain=f=>{f(main);save();render()};
@@ -502,7 +504,7 @@ function render(){
   $('habN').textContent=habD+'/'+main.habits.length+' today';
   $('habits').innerHTML=main.habits.map(x=>row(t.hab[x.id],`data-hab="${x.id}"`,x.t,streak(x.id)+' day streak',`<div class="dots">${last7().map(d=>`<i class="${day(key(d)).hab[x.id]?'on':''}"></i>`).join('')}</div>`+del('habits',x))).join('')||'<div class="empty">Add a habit below.</div>';
   $('water').innerHTML=t.oz+'<small> oz</small>';$('jug').style.height=Math.min(100,t.oz/GAL*100)+'%';
-  $('waterS').textContent=t.oz>=GAL?'Gallon done':(GAL-t.oz)+' oz to go · '+Math.round(t.oz/GAL*100)+'%';
+  $('waterS').textContent=t.oz>=GAL?'Gallon done':r1(GAL-t.oz)+' oz to go · '+Math.round(t.oz/GAL*100)+'%';
   $('sleep').innerHTML=t.sleep+'<small> h</small>';
   const wk=last7(),sl=wk.map(d=>day(key(d)).sleep),lg=sl.filter(Boolean);
   $('sleepAvg').textContent=lg.length?'7 night avg '+(lg.reduce((a,b)=>a+b)/lg.length).toFixed(1)+'h':'goal 8h';
@@ -516,7 +518,7 @@ function render(){
   $('bibleAll').innerHTML=READ.map((x,i)=>i<bDay?'':`<small>Day ${i+1} · ${x}</small>`).join('')||'<small>Nothing left after this one.</small>';
   $('bibleL').href='https://www.bible.com/reading-plans/13630-bibleproject-old-testament-in-a-year/day/'+bDay;
   $('readB').style.width=Math.min(100,read/20*100)+'%';
-  $('readS').textContent=(read>=20?'Goal met':(20-read)+' to go')+' · '+wk.reduce((a,d)=>{const x=day(key(d));return a+x.pages+(x.bible?w:0)},0)+' this week';
+  $('readS').textContent=(read>=20?'Goal met':r1(20-read)+' to go')+' · '+r1(wk.reduce((a,d)=>{const x=day(key(d));return a+x.pages+(x.bible?w:0)},0))+' this week';
   const open=main.tasks.filter(x=>!x.done||x.done==k),dn=open.filter(x=>x.done).length;
   $('listN').textContent=(open.length-dn)+' open · '+dn+' done';
   $('list').innerHTML=open.map(x=>row(x.done,`data-task="${x.id}"`,x.t,'',x.done?btn('',`data-task="${x.id}"`,'Undo'):btn('x',`data-move="${x.id}"`,'→','Move to today')+del('tasks',x))).join('')||'<div class="empty">All clear.</div>';
@@ -529,7 +531,7 @@ function render(){
   $('goalMini').innerHTML=goals||'<div class="empty">Add goals in the 2027 tab.</div>';
   $('colors').innerHTML=[['#8c9cff','Blue'],['#f25c24','Orange'],['#2fbf87','Green'],['#c084fc','Purple'],['#d9b45a','Gold']].map(([c,n])=>`<button class="sw" data-color="${c}" style="background:${c};border:${main.color==c?'3px solid #fff':'0'}" aria-label="${n}"></button>`).join('');
   const wd=weekDays(),pg=+main.proteinG||0,og=+main.outG||0,out=wd.reduce((a,d)=>a+day(key(d)).out,0);
-  $('foodN').textContent=t.protein>=pg?'protein goal met':(pg-t.protein)+'g to go';$('protein').innerHTML=t.protein+'<small> g</small>';$('proteinB').style.width=(pg?Math.min(100,t.protein/pg*100):0)+'%';
+  $('foodN').textContent=t.protein>=pg?'protein goal met':r1(pg-t.protein)+'g to go';$('protein').innerHTML=t.protein+'<small> g</small>';$('proteinB').style.width=(pg?Math.min(100,t.protein/pg*100):0)+'%';
   $('out').innerHTML=out+`<small>/${og}</small>`;fill('proteinG',main.proteinG);fill('outG',main.outG);
   renderSleep();renderAudit();renderFaith();renderMail();renderInsta();renderLog();renderBudget();renderScreen();renderGym();week();
 }
