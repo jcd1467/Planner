@@ -97,6 +97,7 @@ form.add{display:flex;gap:8px;margin:10px 0 0}form.add button{flex:none}.row but
 <div class="c"><h2>Today's plan <span id="planN"></span></h2><div id="plan"></div><form class="add" data-add="plan"><input placeholder="Add to today: lunch 1pm" aria-label="Add to today"><button>Add</button></form></div>
 <div class="c s3"><h2>Water <span>a gallon a day</span></h2><div class="ctr" style="flex-wrap:nowrap;align-items:center"><div class="jug"><i id="jug"></i><b>¾</b><b>½</b><b>¼</b></div><div><div class="num" id="water"></div><small id="waterS"></small></div></div><div class="ctr"><button class="hot" data-n="oz" data-d="8">+8</button><button class="hot" data-n="oz" data-d="16">+16</button><button class="hot" data-n="oz" data-d="32">+32</button><button data-n="oz" data-d="-8">−8</button></div></div>
 <div class="c s5"><h2>Last night's sleep <span id="sleepAvg"></span></h2><div class="ctr"><div class="num" id="sleep"></div><button data-n="sleep" data-d="-0.5">−</button><button class="hot" data-n="sleep" data-d="0.5">+</button></div><div class="flds" style="grid-template-columns:1fr 1fr;margin:8px 0 0"><label>Fell asleep<input id="slB" type="time"></label><label>Woke up<input id="slW" type="time"></label></div><small id="slM"></small><div class="spark" id="spark"></div><h3 id="scrL"></h3><div class="ctr" style="margin-top:4px"><input id="scr" type="time" aria-label="Time screens were put away" style="width:130px"><button id="scrNow">Now</button><small id="scrA"></small></div></div>
+<div class="c s12" id="whC" style="display:none"><h2>WHOOP <span id="whD"></span></h2><div id="whB"></div></div>
 <div class="c"><h2>Habits <span id="habN"></span></h2><div id="habits"></div><form class="add" data-add="habit"><input placeholder="New habit" aria-label="New habit"><button>Add</button></form></div>
 <div class="c"><h2>Reading <span id="readN"></span></h2>
 <h3>Bible plan</h3><small>BibleProject: Old Testament in a Year</small><strong id="bibleR" style="font:900 28px/1.1 var(--big)"></strong><div class="bar"><i id="bibleP"></i></div><div class="ctr"><small>Day</small><input id="bibleDay" type="number" inputmode="numeric" min="1" max="365" style="width:72px" aria-label="Bible plan day"><small id="bibleS"></small></div><div class="ctr"><button id="bibleB"></button><a class="lnk" id="bibleL" target="_blank" rel="noopener">Open plan</a></div><details id="bibleD"><summary>Upcoming readings</summary><div id="bibleAll" style="max-height:180px;overflow-y:auto"></div></details>
@@ -139,7 +140,7 @@ form.add{display:flex;gap:8px;margin:10px 0 0}form.add button{flex:none}.row but
 <section class="view" id="goals"><div class="c s12"><h2>2027 goals <span id="left2"></span></h2><div id="goalL"></div><form class="add" data-add="goal"><input placeholder="A goal for 2027" aria-label="New goal"><button>Add</button></form></div></section>
 <section class="view" id="maps"><div class="c s12"><h2>Maps <span>Tap a bubble. Drag to move around.</span></h2><div class="ctr" id="tools"></div><div id="map"><div id="world"></div></div><div class="ctr"><button data-z="0.8">− Zoom out</button><button data-z="1.25">+ Zoom in</button><button data-z="0">Center</button></div></div></section>
 <section class="view" id="notes"><div class="c s12"><h2>Notes</h2><textarea id="note" rows="16" placeholder="Anything you want to keep" aria-label="Notes"></textarea></div></section>
-<section class="view" id="me"><div class="c s6"><h2>Color</h2><div class="ctr" id="colors"></div></div><div class="c s6"><h2>Work calendar <span id="calS">Not connected</span></h2><form class="add" id="calF"><input id="calU" type="url" placeholder="Paste your script link ending in /exec" aria-label="Calendar script link"><button>Connect</button></form></div><div class="c s12"><h2>From your Claude chat <span id="chatS"></span></h2><div id="chatL"></div><div class="ctr"><button id="chatGo">Check now</button></div></div><div class="c s12"><h2>Saving</h2>Saved on this device only. Clearing website data will erase it.</div></section>
+<section class="view" id="me"><div class="c s6"><h2>Color</h2><div class="ctr" id="colors"></div></div><div class="c s6"><h2>Work calendar <span id="calS">Not connected</span></h2><form class="add" id="calF"><input id="calU" type="url" placeholder="Paste your script link ending in /exec" aria-label="Calendar script link"><button>Connect</button></form></div><div class="c s12"><h2>WHOOP <span id="whS">Not connected</span></h2><small id="whM"></small><div class="ctr"><a class="lnk" id="whL" target="_blank" rel="noopener">Connect WHOOP</a></div></div><div class="c s12"><h2>From your Claude chat <span id="chatS"></span></h2><div id="chatL"></div><div class="ctr"><button id="chatGo">Check now</button></div></div><div class="c s12"><h2>Saving</h2>Saved on this device only. Clearing website data will erase it.</div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -159,7 +160,7 @@ try{const s=JSON.parse(get('planner'));if(s){main={...blank(),...s.main};days=s.
 
 // decimals like 16.9 + 16.9 + 16.9 would otherwise show as 50.699999999999996
 const r1=(n,m=10)=>Math.round((+n||0)*m)/m;
-const day=k=>{const d={prayed:{},verses:[],protein:0,insta:null,out:0,run:0,done:{},hab:{},water:0,sleep:0,move:0,pages:0,bible:false,mood:-1,energy:-1,line:'',topDone:[],...days[k]};if(d.oz===undefined)d.oz=(d.water||0)*8;for(const f of['oz','protein','pages','sleep','run'])d[f]=r1(d[f],f=='sleep'?100:10);return d};
+const day=k=>{const d={w:null,slBy:'',runBy:'',prayed:{},verses:[],protein:0,insta:null,out:0,run:0,done:{},hab:{},water:0,sleep:0,move:0,pages:0,bible:false,mood:-1,energy:-1,line:'',topDone:[],...days[k]};if(d.oz===undefined)d.oz=(d.water||0)*8;for(const f of['oz','protein','pages','sleep','run'])d[f]=r1(d[f],f=='sleep'?100:10);return d};
 const today=()=>day(key(now));
 const save=()=>put('planner',JSON.stringify({main,days}));
 const setMain=f=>{f(main);save();render()};
@@ -276,7 +277,7 @@ function renderLog(){
   const wk=list.slice(0,7).map(day),pos=f=>wk.map(d=>d[f]).filter(x=>x),n1=(v,u)=>v===null?'·':Math.round(v*10)/10+u;
   $('logA').innerHTML=[[n1(avg(pos('oz')),' oz'),'water a day'],[n1(avg(pos('sleep')),' h'),'sleep'],[n1(avg(pos('protein')),' g'),'protein'],[n1(avg(wk.map(d=>d.insta).filter(x=>x!==null)),' min'),'Instagram'],[wk.filter(d=>d.bible).length,'Bible days'],[list.slice(0,7).filter(k=>logOn(k)).length,'workouts'],[wk.reduce((a,d)=>a+d.out,0),'meals out']].map(([v,l])=>`<span class="stat"><span class="num" style="font-size:36px">${v}</span><small>${l}</small></span>`).join('');
   const td=(v,c)=>`<td class="${c}">${v}</td>`;
-  $('logT').innerHTML='<table><tr>'+['Day','Water','Sleep before','Protein','Instagram','Screens away','Habits','Bible','Gym','Mood'].map(x=>`<th>${x}</th>`).join('')+'</tr>'+list.slice(0,logN).map(k=>{const d=day(k),g=logOn(k);return'<tr><td>'+btn(logSel==k?'on':'',`data-log="${k}"`,k==k0?'Today':wkd(k))+'</td>'+td(d.oz?d.oz+' oz':'·',d.oz>=GAL?'ok':'')+td(d.sleep?d.sleep+' h':'·',d.sleep>=8?'ok':'')+td(d.protein?d.protein+' g':'·',pg&&d.protein>=pg?'ok':'')+td(d.insta===null?'·':d.insta+' min',d.insta===null?'':d.insta<=lim?'ok':'no')+td(clk(d.screen),'')+td(hc(d)+'/'+H,H&&hc(d)==H?'ok':'')+td(d.bible?'✓':'·',d.bible?'ok':'')+td(g?SPLIT[g.w][0]+(g.score?' '+g.score+'/10':''):'·',g?'ok':'')+td(d.mood<0?'·':['Rough','Low','Okay','Good','Great'][d.mood],'')+'</tr>'}).join('')+'</table>'+(list.length==1?'<div class="empty">This is day 1. Each day is saved here on its own when the date changes.</div>':'');
+  $('logT').innerHTML='<table><tr>'+['Day','Water','Sleep before','Protein','Instagram','Screens away','Habits','Bible','Gym','Mood','Recovery','Strain'].map(x=>`<th>${x}</th>`).join('')+'</tr>'+list.slice(0,logN).map(k=>{const d=day(k),g=logOn(k);return'<tr><td>'+btn(logSel==k?'on':'',`data-log="${k}"`,k==k0?'Today':wkd(k))+'</td>'+td(d.oz?d.oz+' oz':'·',d.oz>=GAL?'ok':'')+td(d.sleep?d.sleep+' h':'·',d.sleep>=8?'ok':'')+td(d.protein?d.protein+' g':'·',pg&&d.protein>=pg?'ok':'')+td(d.insta===null?'·':d.insta+' min',d.insta===null?'':d.insta<=lim?'ok':'no')+td(clk(d.screen),'')+td(hc(d)+'/'+H,H&&hc(d)==H?'ok':'')+td(d.bible?'✓':'·',d.bible?'ok':'')+td(g?SPLIT[g.w][0]+(g.score?' '+g.score+'/10':''):'·',g?'ok':'')+td(d.mood<0?'·':['Rough','Low','Okay','Good','Great'][d.mood],'')+td(d.w&&d.w.rec!==null?Math.round(d.w.rec)+'%':'·',d.w&&d.w.rec!==null?d.w.rec>=67?'ok':d.w.rec<34?'no':'':'')+td(d.w&&d.w.strain!==null?d.w.strain:'·','')+'</tr>'}).join('')+'</table>'+(list.length==1?'<div class="empty">This is day 1. Each day is saved here on its own when the date changes.</div>':'');
   $('logMore').style.display=list.length>logN?'':'none';$('logD').style.display=logSel?'':'none';if(!logSel||(document.activeElement.matches('input')&&document.activeElement.closest('#logD')))return;
   const d=day(logSel),g=logOn(logSel),done=[...main.habits.filter(x=>d.hab[x.id]).map(x=>x.t),...(d.bible?['Bible: '+(d.bibleN?READ[d.bibleN-1]:'done')]:[]),...(g?['Gym: '+SPLIT[g.w][0]+(g.note?' ('+g.note+')':'')]:[]),...main.events.filter(e=>d.done[e.id]).map(e=>e.t),...main.tasks.filter(x=>x.done==logSel).map(x=>x.t),...(Object.values(d.prayed).filter(Boolean).length?['Prayed for '+Object.values(d.prayed).filter(Boolean).length]:[]),...main.verses.filter(v=>d.verses.includes(v.id)).map(v=>'Practiced '+v.t),...main.journal.filter(e=>e.d==logSel).map(e=>'Journaled'+(e.r?' on '+e.r:'')),...(d.run?['Run: '+d.run+' min']:[])];
   $('logD').innerHTML=`<h2>${wkd(logSel,{weekday:'long',month:'long',day:'numeric'})} <span>changes save on their own</span></h2><div class="flds">`+[['oz','Water (oz)'],['sleep','Sleep the night before (h)'],['protein','Protein (g)'],['insta','Instagram (min)'],['pages','Pages read'],['screen','Screens away']].map(([f,l])=>`<label>${l}<input id="h-${f}" data-h="${f}" ${f=='screen'?'type="time"':'type="number" inputmode="decimal" min="0"'} value="${esc(d[f]||(f=='insta'&&d[f]===0?0:'')||'')}"></label>`).join('')+`</div><h3>Finished</h3>${done.map(x=>`<div>✓ ${esc(x)}</div>`).join('')||'<div class="empty">Nothing checked off.</div>'}${d.line?`<h3>One line</h3><div>${esc(d.line)}</div>`:''}`;
@@ -374,7 +375,7 @@ function applyMail(title){
   if(!/^\d{4}-\d\d-\d\d$/.test(k)||k>key(now))return null;
   const d=day(k),put1=()=>{days[k]=d},n=parseFloat(v.replace('=','')),on=k==key(now)?'':' ('+wkd(k)+')';
   if(ADD[op]){if(!isFinite(n))return null;const[f,l]=ADD[op];d[f]=Math.max(0,v[0]=='='?n:(d[f]||0)+n);put1();return(v[0]=='='?'Set to ':n<0?'':'+')+n+' '+l+on}
-  if(SET[op]){if(!isFinite(n)||n<0)return null;const[f,l]=SET[op];d[f]=n;put1();return n+' '+l+on}
+  if(SET[op]){if(!isFinite(n)||n<0)return null;const[f,l]=SET[op];d[f]=n;if(op=='sleep')d.slBy='me';put1();return n+' '+l+on}
   if(op=='screens'){if(!/^\d\d:\d\d$/.test(v))return null;d.screen=v;put1();return'Screens away at '+nice(v)+on}
   if(op=='mood'||op=='energy'){const i=(op=='mood'?['rough','low','okay','good','great']:['empty','low','steady','high','full']).indexOf(v.toLowerCase());if(i<0)return null;d[op]=i;put1();return op[0].toUpperCase()+op.slice(1)+': '+v+on}
   if(op=='bible'){if(!d.bible){d.bibleN=planDay();d.bible=true;d.done['bible-'+k]=true;main.bibleDay=d.bibleN+1;put1()}return'Bible day '+d.bibleN+' done'+on}
@@ -469,7 +470,29 @@ function audHTML(off,nav){
 function renderAudit(){const sun=now.getDay()==0;$('aud').style.display=sun?'':'none';$('aud').innerHTML=sun?audHTML(0,false):'';$('aud2').innerHTML=audHTML(audOff,true)}
 // sleep belongs to the day you wake up
 const slept=(b,w)=>{const m=t=>{const[h,q]=t.split(':').map(Number);return h*60+q};return Math.round(((m(w)-m(b)+1440)%1440)/15)/4};
-function renderSleep(){const t=today();fill('slB',t.bed||'');fill('slW',t.wake||'');$('slM').textContent='Counts for today, '+now.toLocaleDateString('en-US',{weekday:'long'})+'. Fill it in when you wake up.'}
+function renderSleep(){const t=today();fill('slB',t.bed||'');fill('slW',t.wake||'');$('slM').textContent=(t.slBy=='w'?'From WHOOP. ':'')+'Counts for today, '+now.toLocaleDateString('en-US',{weekday:'long'})+(t.slBy=='w'?'. Change it here if it looks wrong.':'. Fill it in when you wake up.')}
+// WHOOP: fills sleep and runs unless you typed your own number for that day
+let whoop=null;
+const runish=s=>/^(treadmill[ _-]?)?(running|run|jogging)$/i.test(s),sportName=s=>{s=s.replace(/[_-]+/g,' ');return s[0].toUpperCase()+s.slice(1)};
+function applyWhoop(w){
+  whoop=w||null;if(!w||!w.ok||!w.days)return;
+  const n=x=>x!==null&&x!==''&&isFinite(+x)?+x:null,tm=x=>/^\d\d:\d\d$/.test(x||'')?x:'',ks=new Set(Object.keys(w.days));(w.workouts||[]).forEach(x=>ks.add(x.day));
+  let changed=false;
+  ks.forEach(k=>{if(!/^\d{4}-\d\d-\d\d$/.test(k)||k>key(now))return;const v=w.days[k]||{},d=day(k),was=JSON.stringify(d);
+    d.w={rec:n(v.rec??null),hrv:n(v.hrv??null),rhr:n(v.rhr??null),strain:n(v.strain??null),perf:n(v.perf??null),cal:!!v.cal,wo:(w.workouts||[]).filter(x=>x.day==k).map(x=>({s:String(x.sport),m:n(x.min)||0,st:n(x.strain??null),mi:n(x.miles??null)}))};
+    const s=n(v.sleep??null);if(s&&(d.slBy=='w'||!d.sleep&&d.slBy!='me')){d.sleep=s;d.bed=tm(v.bed);d.wake=tm(v.wake);d.slBy='w'}
+    const rm=d.w.wo.filter(x=>runish(x.s)).reduce((a,x)=>a+x.m,0);if(rm&&(d.runBy=='w'||!d.run&&d.runBy!='me')){d.run=rm;d.runBy='w'}
+    if(JSON.stringify(d)!=was){days[k]=d;changed=true}});
+  if(changed)save()}
+function renderWhoop(){
+  const k=key(now),yk=key(addDays(now,-1)),has=w=>w&&(w.rec!==null||w.strain!==null||w.perf!==null||w.wo.length),w=has(day(k).w)?day(k).w:has(day(yk).w)?day(yk).w:null;
+  $('whC').style.display=w?'':'none';$('whS').textContent=whoop&&whoop.ok?'Connected':get('calUrl')?'Not connected':'Connect your work calendar first';
+  $('whM').textContent=!whoop?'':whoop.ok?'Sleep and runs fill in on their own. Anything you type yourself stays.':String(whoop.msg||'')=='Not connected'?'Sleep, recovery, strain and workouts will show on Today.':String(whoop.msg||'');
+  const u=get('calUrl');$('whL').style.display=u&&whoop&&!whoop.ok?'':'none';if(u)$('whL').href=u.split('?')[0]+'?whoop=connect';
+  if(!w)return;
+  $('whD').textContent=has(day(k).w)?'today':'yesterday, today is not in yet';
+  const c=w.rec===null?'':w.rec>=67?'g1':w.rec>=34?'g2':'g3',st=(v,l,cls='')=>v===null?'':`<span class="stat"><span class="num ${cls}">${v}</span><small>${l}</small></span>`;
+  $('whB').innerHTML=st(w.rec===null?null:Math.round(w.rec)+'%','recovery',c)+st(w.strain,'day strain')+st(w.perf===null?null:Math.round(w.perf)+'%','sleep performance')+st(w.hrv,'HRV (ms)')+st(w.rhr,'resting heart rate')+(w.cal?'<small>WHOOP is still learning your body, so recovery may be off for now.</small>':'')+w.wo.map(x=>`<div class="row"><div class="t">${esc(sportName(x.s))}<small>${x.m} min${x.mi?' · '+x.mi+' mi':''}</small></div>${x.st===null?'':`<small>strain ${x.st}</small>`}</div>`).join('')}
 function finishGym(back=0){const k=key(addDays(now,-back)),g=G(),l=logOn(k),d=day(k);document.activeElement.blur();
   if(l){g.log=g.log.filter(x=>x!=l);g.next=l.w;g.note=l.note||'';g.score=l.score||0;d.hab.gym=false;d.done['gym-'+k]=false}
   else{g.log.push({date:k,w:g.next,note:g.note||'',score:g.score||0});g.log.sort((a,b)=>a.date.localeCompare(b.date));g.next=(g.next+1)%5;g.note='';g.score=0;d.hab.gym=true;d.done['gym-'+k]=true}
@@ -554,7 +577,7 @@ function render(){
   const wd=weekDays(),pg=+main.proteinG||0,og=+main.outG||0,out=wd.reduce((a,d)=>a+day(key(d)).out,0);
   $('foodN').textContent=t.protein>=pg?'protein goal met':r1(pg-t.protein)+'g to go';$('protein').innerHTML=t.protein+'<small> g</small>';$('proteinB').style.width=(pg?Math.min(100,t.protein/pg*100):0)+'%';
   $('out').innerHTML=out+`<small>/${og}</small>`;fill('proteinG',main.proteinG);fill('outG',main.outG);
-  renderSleep();renderAudit();renderFaith();renderMail();renderInsta();renderLog();renderBudget();renderScreen();renderGym();week();
+  renderWhoop();renderSleep();renderAudit();renderFaith();renderMail();renderInsta();renderLog();renderBudget();renderScreen();renderGym();week();
 }
 
 const H0=6,PX=48;let weekOff=0;
@@ -680,7 +703,7 @@ document.addEventListener('click',e=>{
   else if(b.id=='gNot'){setMain(m=>m.gym.skip.push(k));$('gMsg').textContent='Moved to your next gym day.'}
   else if(d.gnext)setMain(m=>{m.gym.next=+d.gnext});
   else if(d.rest)setMain(m=>{const i=+d.rest;m.gym.off=m.gym.off.includes(i)?m.gym.off.filter(x=>x!=i):[...m.gym.off,i]});
-  else if(d.norun)setDay(x=>x.run=0);
+  else if(d.norun)setDay(x=>{x.run=0;x.runBy='me'});
   else if(d.wk){weekOff=+d.wk?weekOff+ +d.wk:0;week()}
   else if(d.ev&&d.ev.startsWith('gym-'))finishGym();
   else if(d.ev)setDay(x=>x.done[d.ev]=!x.done[d.ev]);
@@ -691,7 +714,7 @@ document.addEventListener('click',e=>{
   else if(d.slip)setMain(m=>{const x=m.since.find(y=>y.id==d.slip);x.best=Math.max(x.best,daysSince(x.start));x.start=k});
   else if(d.goal)setMain(m=>{const x=m.goals.find(y=>y.id==d.goal);x.done=!x.done});
   else if(d.del){const[l,id]=d.del.split(':');setMain(m=>m[l]=m[l].filter(y=>y.id!=id))}
-  else if(d.n)setDay(x=>{x[d.n]=Math.max(0,x[d.n]+Number(d.d));if(d.n=='sleep')x.bed=x.wake=''});
+  else if(d.n)setDay(x=>{x[d.n]=Math.max(0,x[d.n]+Number(d.d));if(d.n=='sleep'){x.bed=x.wake='';x.slBy='me'}});
   else if(d.s)setDay(x=>x[d.s]=+d.i);
   else if(d.color)setMain(m=>m.color=d.color);
   else if(d.node){if(!moved){sel=d.node;drawMap()}}
@@ -710,7 +733,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id=='budAdd'){const a=Math.round(+$('budA').value*100)/100,c=$('budC').value;document.activeElement.blur();if(a>0)setMain(m=>m.budget.log.push({id:uid(),d:key(now),a,c}));return}
   const i=e.target.querySelector('input'),v=i.value.trim(),a=e.target.dataset.add;if(!v)return;i.value='';
   if(a=='pray')setMain(()=>addPrayer(v));
-  if(a=='run'){const n=Math.round(+v);i.blur();if(n>0)setDay(x=>{x.run+=n})}
+  if(a=='run'){const n=Math.round(+v);i.blur();if(n>0)setDay(x=>{x.run=x.runBy=='w'?n:x.run+n;x.runBy='me'})}
   if(a=='plan')setMain(m=>m.events.push(parse(v,true)));
   if(a=='week'){const p=parse(v);
     if(p.date||p.repeat){if(p.date)weekOff=Math.floor(-daysSince(p.date)/7);setMain(m=>m.events.push(p));$('wkM').textContent='Added '+p.t+'. Drag it to move it.'}
@@ -730,8 +753,8 @@ document.addEventListener('input',e=>{
   else if(t.id=='line'){days[key(now)]={...today(),line:t.value};save()}
   else if(t.id=='nodeName'){const s=find(main.map,sel);if(s){s[0].t=t.value;save();const el=document.querySelector(`[data-node="${sel}"]`);if(el)el.textContent=t.value}}
 });
-document.addEventListener('change',e=>{const t=e.target,nn=v=>v===''?null:Math.max(0,+v||0),put1=(k,f,v)=>{const d=day(k);d[f]=v;days[k]=d;save()};
-  if(t.id=='slB'||t.id=='slW'){const k=key(now),d=day(k);d[t.id=='slB'?'bed':'wake']=t.value;if(d.bed&&d.wake)d.sleep=slept(d.bed,d.wake);days[k]=d;save();setTimeout(render,60)}
+document.addEventListener('change',e=>{const t=e.target,nn=v=>v===''?null:Math.max(0,+v||0),put1=(k,f,v)=>{const d=day(k);d[f]=v;if(f=='sleep')d.slBy='me';days[k]=d;save()};
+  if(t.id=='slB'||t.id=='slW'){const k=key(now),d=day(k);d[t.id=='slB'?'bed':'wake']=t.value;d.slBy='me';if(d.bed&&d.wake)d.sleep=slept(d.bed,d.wake);days[k]=d;save();setTimeout(render,60)}
   if(t.id=='ig0'||t.id=='ig1'){put1(key(addDays(now,t.id=='ig0'?0:-1)),'insta',nn(t.value));renderInsta()}
   if(t.dataset.h){const f=t.dataset.h;put1(logSel,f,f=='screen'?t.value:f=='insta'?nn(t.value):nn(t.value)||0);setTimeout(render,60)}
   if(t.dataset.lim!==undefined){main.budget.snap.cats[+t.dataset.lim].l=nn(t.value)||0;save();setTimeout(()=>renderBudget(true),60)}
@@ -751,7 +774,7 @@ function dictate(id){
 function toShifts(list){return list.filter(x=>!isMail(x)).map(x=>{const a=new Date(x.start),b=new Date(x.end),where=x.title.replace(/\s*\d{1,2}(:\d\d)?\s*[ap]m.*$/i,'').split('-').pop().trim();return{id:'w'+a.getTime(),cal:true,date:key(a),time:String(a.getHours()).padStart(2,'0')+':'+String(a.getMinutes()).padStart(2,'0'),dur:(b-a)/6e4,t:'Work'+(where?' · '+where:'')+' (until '+b.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+')'}})}
 async function sync(){
   const u=get('calUrl');if(!u)return;
-  try{const list=await(await fetch(u)).json();if(!Array.isArray(list))throw 0;shifts=toShifts(list);put('cal',JSON.stringify(list.filter(x=>!isMail(x))));inbox=list.filter(isMail).map(x=>x.title);$('calS').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · '+shifts.length+' shifts';if(!typing())render();readMail()}
+  try{const res=await(await fetch(u)).json(),list=Array.isArray(res)?res:res.shifts;if(!Array.isArray(list))throw 0;now=new Date();applyWhoop(Array.isArray(res)?{ok:false,msg:'Update your Google script to add WHOOP.'}:res.whoop);shifts=toShifts(list);put('cal',JSON.stringify(list.filter(x=>!isMail(x))));inbox=list.filter(isMail).map(x=>x.title);$('calS').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · '+shifts.length+' shifts';if(!typing())render();readMail()}
   catch(e){$('calS').textContent='Could not update. Check the link and your connection.'}
 }
 function connect(){const u=$('calU').value.trim();if(!u.startsWith('https://script.google.com/')){$('calS').textContent='The link should start with https://script.google.com/';return}put('calUrl',u);$('calU').value='';$('calS').textContent='Connecting…';sync()}
