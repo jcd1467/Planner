@@ -51,6 +51,7 @@ form.add{display:flex;gap:8px;margin:10px 0 0}form.add button{flex:none}.row but
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center;margin:18px 0}.pad button{height:64px;font:700 26px var(--big)}
 .pins{display:flex;gap:14px;justify-content:center;margin-top:14px}.pins i{width:14px;height:14px;border-radius:50%;border:2px solid var(--a)}.pins i.on{background:var(--a)}
 #prL .done>.t{text-decoration:none;color:var(--fg)}
+.jn{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 8px}.jn.v{color:var(--hd);border-left:3px solid var(--a);padding-left:12px}
 .verse{font-size:21px;line-height:1.65;margin:10px 0}.verse u{text-decoration:none;color:transparent;border-bottom:2px solid var(--mut)}
 .aud{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}.aud>div{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .ltr{font:900 44px/1 var(--big);min-width:34px;text-align:center}.g1{color:#5fd6a8}.g2{color:#f1d37a}.g3{color:#ff9d8a}.g0{color:var(--mut)}
@@ -125,6 +126,8 @@ form.add{display:flex;gap:8px;margin:10px 0 0}form.add button{flex:none}.row but
 <section class="view" id="faith">
 <div class="c s6 wide"><h2>Prayer list <span id="prN"></span></h2><form class="add" data-add="pray" style="margin:0 0 6px"><input id="prI" placeholder="Who or what to pray for" aria-label="Add a prayer"><button class="hot">Add</button></form><div id="prL"></div><details id="prD"><summary id="prS"></summary><div id="prA"></div></details></div>
 <div class="c s6 wide"><h2>Memorize <span id="vsN"></span></h2><div id="vsP"></div><div id="vsL"></div><details id="vsD"><summary>Add a verse</summary><form id="vsF" style="display:grid;gap:8px;margin-top:6px"><input id="vsR" placeholder="Reference, like Philippians 4:13" aria-label="Verse reference"><textarea id="vsT" rows="4" placeholder="Type or paste the verse" aria-label="Verse text"></textarea><div><button class="hot">Add verse</button> <small id="vsM" role="status" style="display:inline"></small></div></form></details></div>
+<div class="c s6 wide"><h2>Scripture journal <span id="jnD"></span></h2><form id="jnF" style="display:grid;gap:8px"><input id="jnR" placeholder="Verse or passage, like James 1:2-4" aria-label="Verse or passage"><div class="ctr" style="margin:0"><button type="button" id="jnToday"></button><button type="button" id="jnMem">Use my memory verse</button></div><textarea id="jnX" rows="2" placeholder="The verse itself (optional)" aria-label="Verse text"></textarea><textarea id="jnT" rows="9" placeholder="Talk about it. What is God showing you here?" aria-label="Your thoughts"></textarea><small>Stuck? Tap a question to add it.</small><div class="ctr" style="margin:0" id="jnQ"></div><div class="ctr" style="margin:4px 0 0"><button class="hot" id="jnSave"></button><button type="button" data-mic="jnT">🎙 Talk</button><button type="button" id="jnCancel">Cancel edit</button></div><small id="jnM" role="status"></small></form></div>
+<div class="c s6 wide"><h2>Past entries <span id="jnN"></span></h2><input id="jnS" type="search" placeholder="Search a verse or a word" aria-label="Search entries"><div id="jnL"></div></div>
 </section>
 <section class="view" id="log">
 <div class="c s12" id="aud2"></div>
@@ -150,7 +153,7 @@ const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const node=(t,kids=[])=>({id:uid(),t,kids});
 const seedMap=()=>node("Jack's 2027 focus",[node('Gym / Workouts',[node('Chest'),node('Bis & Tris'),node('Back'),node('Shoulders'),node('Abs'),node('Legs / Thighs',[node('Calves'),node('Hamstrings'),node('Quads')])]),node('Career'),node('Money & Investing'),node('Faith'),node('Golf')]);
 const GAL=128;
-const blank=()=>({prayers:[],verses:[],instaG:30,budget:null,tray:[],events:[],tasks:[],top:['','',''],goals:[],habits:[{id:'gym',t:'Gym'},{id:'am',t:'Morning journal'},{id:'pm',t:'Night journal'},{id:'read',t:'Read before bed'}],note:'',book:'',color:'#8c9cff',since:[],word:'',bibleDay:31,bibleW:10,map:seedMap(),proteinG:160,outG:4,gym:{next:0,note:'',score:0,log:[],names:{},off:[0,3],on:['2026-12-23','2026-12-30'],skip:['2026-12-25']}});
+const blank=()=>({journal:[],jd:{r:'',x:'',t:'',id:''},prayers:[],verses:[],instaG:30,budget:null,tray:[],events:[],tasks:[],top:['','',''],goals:[],habits:[{id:'gym',t:'Gym'},{id:'am',t:'Morning journal'},{id:'pm',t:'Night journal'},{id:'read',t:'Read before bed'}],note:'',book:'',color:'#8c9cff',since:[],word:'',bibleDay:31,bibleW:10,map:seedMap(),proteinG:160,outG:4,gym:{next:0,note:'',score:0,log:[],names:{},off:[0,3],on:['2026-12-23','2026-12-30'],skip:['2026-12-25']}});
 let main=blank(),days={},shifts=[],now=new Date(),rootId=null,sel=null,view={x:0,y:0,z:1};
 try{const s=JSON.parse(get('planner'));if(s){main={...blank(),...s.main};days=s.days||{};if(!s.main.since)main.color='#8c9cff'}}catch(e){}
 
@@ -275,7 +278,7 @@ function renderLog(){
   const td=(v,c)=>`<td class="${c}">${v}</td>`;
   $('logT').innerHTML='<table><tr>'+['Day','Water','Sleep before','Protein','Instagram','Screens away','Habits','Bible','Gym','Mood'].map(x=>`<th>${x}</th>`).join('')+'</tr>'+list.slice(0,logN).map(k=>{const d=day(k),g=logOn(k);return'<tr><td>'+btn(logSel==k?'on':'',`data-log="${k}"`,k==k0?'Today':wkd(k))+'</td>'+td(d.oz?d.oz+' oz':'·',d.oz>=GAL?'ok':'')+td(d.sleep?d.sleep+' h':'·',d.sleep>=8?'ok':'')+td(d.protein?d.protein+' g':'·',pg&&d.protein>=pg?'ok':'')+td(d.insta===null?'·':d.insta+' min',d.insta===null?'':d.insta<=lim?'ok':'no')+td(clk(d.screen),'')+td(hc(d)+'/'+H,H&&hc(d)==H?'ok':'')+td(d.bible?'✓':'·',d.bible?'ok':'')+td(g?SPLIT[g.w][0]+(g.score?' '+g.score+'/10':''):'·',g?'ok':'')+td(d.mood<0?'·':['Rough','Low','Okay','Good','Great'][d.mood],'')+'</tr>'}).join('')+'</table>'+(list.length==1?'<div class="empty">This is day 1. Each day is saved here on its own when the date changes.</div>':'');
   $('logMore').style.display=list.length>logN?'':'none';$('logD').style.display=logSel?'':'none';if(!logSel||(document.activeElement.matches('input')&&document.activeElement.closest('#logD')))return;
-  const d=day(logSel),g=logOn(logSel),done=[...main.habits.filter(x=>d.hab[x.id]).map(x=>x.t),...(d.bible?['Bible: '+(d.bibleN?READ[d.bibleN-1]:'done')]:[]),...(g?['Gym: '+SPLIT[g.w][0]+(g.note?' ('+g.note+')':'')]:[]),...main.events.filter(e=>d.done[e.id]).map(e=>e.t),...main.tasks.filter(x=>x.done==logSel).map(x=>x.t),...(Object.values(d.prayed).filter(Boolean).length?['Prayed for '+Object.values(d.prayed).filter(Boolean).length]:[]),...main.verses.filter(v=>d.verses.includes(v.id)).map(v=>'Practiced '+v.t),...(d.run?['Run: '+d.run+' min']:[])];
+  const d=day(logSel),g=logOn(logSel),done=[...main.habits.filter(x=>d.hab[x.id]).map(x=>x.t),...(d.bible?['Bible: '+(d.bibleN?READ[d.bibleN-1]:'done')]:[]),...(g?['Gym: '+SPLIT[g.w][0]+(g.note?' ('+g.note+')':'')]:[]),...main.events.filter(e=>d.done[e.id]).map(e=>e.t),...main.tasks.filter(x=>x.done==logSel).map(x=>x.t),...(Object.values(d.prayed).filter(Boolean).length?['Prayed for '+Object.values(d.prayed).filter(Boolean).length]:[]),...main.verses.filter(v=>d.verses.includes(v.id)).map(v=>'Practiced '+v.t),...main.journal.filter(e=>e.d==logSel).map(e=>'Journaled'+(e.r?' on '+e.r:'')),...(d.run?['Run: '+d.run+' min']:[])];
   $('logD').innerHTML=`<h2>${wkd(logSel,{weekday:'long',month:'long',day:'numeric'})} <span>changes save on their own</span></h2><div class="flds">`+[['oz','Water (oz)'],['sleep','Sleep the night before (h)'],['protein','Protein (g)'],['insta','Instagram (min)'],['pages','Pages read'],['screen','Screens away']].map(([f,l])=>`<label>${l}<input id="h-${f}" data-h="${f}" ${f=='screen'?'type="time"':'type="number" inputmode="decimal" min="0"'} value="${esc(d[f]||(f=='insta'&&d[f]===0?0:'')||'')}"></label>`).join('')+`</div><h3>Finished</h3>${done.map(x=>`<div>✓ ${esc(x)}</div>`).join('')||'<div class="empty">Nothing checked off.</div>'}${d.line?`<h3>One line</h3><div>${esc(d.line)}</div>`:''}`;
 }
 // Budget: numbers live only in this browser, never in the page's code
@@ -384,6 +387,7 @@ function applyMail(title){
   if(op=='pray'){addPrayer(v);return'Prayer list: '+v}
   if(op=='answered'){const w=wordsOf(v),x=main.prayers.find(x=>!x.ans&&w.length&&w.every(a=>wordsOf(x.t).some(b=>b.startsWith(a))));if(!x)return null;x.ans=k;return'Answered: '+x.t}
   if(op=='verse'){const i=v.indexOf(';');if(i<1||!v.slice(i+1).trim())return null;addVerse(v.slice(0,i).trim(),v.slice(i+1).trim());return'Verse added: '+v.slice(0,i).trim()}
+  if(op=='journal'){const i=v.indexOf(';'),rf=i<0?'':v.slice(0,i).trim(),tx=i<0?v:v.slice(i+1).trim();if(!tx)return null;main.journal.push({id:uid(),d:k,at:Date.now(),r:rf,x:'',t:tx});return'Journal entry'+(rf?': '+rf:'')}
   if(op=='goal'){main.goals.push({id:uid(),t:v,done:false});return'Goal: '+v}
   if(op=='top'){const i=main.top.findIndex(x=>!x);if(i<0)main.tasks.push({id:uid(),t:v,done:''});else main.top[i]=v;return(i<0?'On your list: ':'Top 3: ')+v}
   if(op=='done'){const w=v.toLowerCase(),x=main.tasks.find(x=>!x.done&&x.t.toLowerCase().includes(w));if(x){x.done=k;return'Checked off '+x.t}const e=eventsOn(new Date(k+'T12:00')).find(e=>!e.gym&&e.t.toLowerCase().includes(w));if(!e)return null;d.done[e.id]=true;put1();return'Checked off '+e.t}
@@ -411,9 +415,26 @@ function renderFaith(){
   $('vsN').textContent=main.verses.length?due+' to review · '+main.verses.filter(x=>x.lv>=5).length+' memorized':'';
   $('vsP').innerHTML=v?`<strong style="font:900 26px/1.1 var(--big)">${esc(v.t)}</strong><div class="verse">${veil(v.x,vsMode)}</div><div class="ctr">${['Show all','Hide some','First letters','Hide all'].map((l,i)=>btn(vsMode==i?'on':'',`data-vm="${i}"`,l)).join('')}</div><div class="ctr">${btn('hot','data-vok="1"','I said it from memory')}${btn('','data-vok="0"','Still learning')}</div><small>${t.verses.includes(v.id)?'Practiced today. ':''}${vDue(v)?'Ready to review today.':'Next review '+wkd(v.due)+'.'}</small>`:'<div class="empty">Add a verse below to start.</div>';
   $('vsL').innerHTML=main.verses.length>1?'<h3>All verses</h3>'+main.verses.map(x=>`<div class="row"><div class="t">${esc(x.t)}<small>${x.lv>=5?'memorized':vDue(x)?'review today':'next '+wkd(x.due)}</small></div>${x==v?'<small>Showing</small>':btn('',`data-vs="${x.id}"`,'Practice')}${del('verses',x)}</div>`).join(''):v?`<div class="ctr">${btn('',`data-del="verses:${v.id}"`,'Remove this verse')}</div>`:'';
+  renderJournal();
   $('fT').textContent=act.length?np+' of '+act.length+' prayed today':'';
   $('fV').innerHTML=v?`<strong>${esc(v.t)}</strong><div>${esc(v.x)}</div>`:'<div class="empty">Your memory verse shows here once you add one.</div>';
 }
+// Scripture journal: the unfinished entry is kept in main.jd so nothing is lost
+const ASK=['What stands out to me?','What does it say about God?','What do I need to change?','How will I live this today?','My prayer'];
+let jnOpen=null,jnSure=null,jnMax=10;
+function renderJournal(){
+  const J=main.jd,b=main.bibleDay>PLAN&&!today().bible?null:READ[(today().bibleN||planDay())-1],v=vNow();
+  fill('jnR',J.r);fill('jnX',J.x);fill('jnT',J.t);$('jnD').textContent=J.id?'editing an entry':wkd(key(now));
+  $('jnToday').style.display=b?'':'none';$('jnToday').textContent="Today's reading: "+b;$('jnMem').style.display=v?'':'none';
+  if(!$('jnQ').children.length)$('jnQ').innerHTML=ASK.map((q,i)=>`<button type="button" data-ask="${i}">${q}</button>`).join('');
+  $('jnSave').textContent=J.id?'Save changes':'Save entry';$('jnCancel').style.display=J.id?'':'none';listJournal()}
+function listJournal(){
+  const q=$('jnS').value.trim().toLowerCase(),all=main.journal.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at),L=q?all.filter(e=>(e.r+' '+e.x+' '+e.t).toLowerCase().includes(q)):all;
+  $('jnN').textContent=all.length?all.length+(all.length==1?' entry':' entries'):'';$('jnS').style.display=all.length?'':'none';
+  $('jnL').innerHTML=L.slice(0,jnMax).map(e=>{const o=jnOpen==e.id,s=e.t.replace(/\s+/g,' ');return`<div style="border-bottom:1px solid var(--line);padding:8px 0"><div class="row" style="border:0;padding:0"><div class="t"><strong>${esc(e.r||'No verse')}</strong><small>${wkd(e.d,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}${o||!s?'':' · '+esc(s.length>90?s.slice(0,90)+'…':s)}</small></div>${btn('',`data-jo="${e.id}"`,o?'Close':'Read')}</div>${o?`${e.x?`<div class="jn v">${esc(e.x)}</div>`:''}<div class="jn">${esc(e.t)}</div><div class="ctr">${btn('',`data-je="${e.id}"`,'Edit')}${e.r&&e.x&&!main.verses.some(v=>v.t.toLowerCase()==e.r.toLowerCase())?btn('',`data-jm="${e.id}"`,'Memorize this verse'):''}${btn('',`data-jd="${e.id}"`,jnSure==e.id?'Tap again to delete':'Delete')}</div>`:''}</div>`}).join('')+(L.length>jnMax?`<div class="ctr">${btn('','id="jnMore"','Show more')}</div>`:'')||`<div class="empty">${q?'Nothing matches that.':'Your entries will show here, newest first.'}</div>`}
+function saveJournal(){const J=main.jd,r=J.r.trim(),x=J.x.trim(),t=J.t.trim();if(!t&&!r){$('jnM').textContent='Add a verse or write something first.';return}
+  document.activeElement.blur();const e=J.id&&main.journal.find(y=>y.id==J.id);if(e)Object.assign(e,{r,x,t});else main.journal.push({id:uid(),d:key(now),at:Date.now(),r,x,t});
+  main.jd={r:'',x:'',t:'',id:''};save();render();$('jnR').value=$('jnX').value=$('jnT').value='';$('jnM').textContent=e?'Changes saved.':'Entry saved.'}
 function scoreVerse(ok){const v=vNow();if(!v)return;const k=key(now),d=day(k);
   if(ok){if(!(v.last==k&&v.ok)){v.lv=Math.min(GAP.length,v.lv+1)}v.due=key(addDays(now,GAP[Math.max(0,v.lv-1)]))}else{v.lv=Math.max(0,Math.min(v.lv-1,2));v.due=key(addDays(now,1))}
   v.last=k;v.ok=ok;if(!d.verses.includes(v.id))d.verses=[...d.verses,v.id];days[k]=d;vsSel=null;vsMode=0;save();render()}
@@ -637,6 +658,15 @@ document.addEventListener('click',e=>{
   else if(d.ans)setMain(m=>{const x=m.prayers.find(y=>y.id==d.ans);x.ans=x.ans?'':k});
   else if(d.vm){vsMode=+d.vm;const c=vNow();vsSel=c&&c.id;renderFaith()}
   else if(d.aud){audOff=Math.max(0,audOff+ +d.aud);renderAudit()}
+  else if(d.ask!==undefined){const J=main.jd;J.t=(J.t?J.t.replace(/\s+$/,'')+'\n\n':'')+ASK[+d.ask]+'\n';$('jnT').value=J.t;save();$('jnT').focus();$('jnT').setSelectionRange(J.t.length,J.t.length)}
+  else if(b.id=='jnToday'){main.jd.r=READ[(today().bibleN||planDay())-1];$('jnR').value=main.jd.r;save()}
+  else if(b.id=='jnMem'){const v=vNow();main.jd.r=$('jnR').value=v.t;main.jd.x=$('jnX').value=v.x;save()}
+  else if(b.id=='jnCancel'){main.jd={r:'',x:'',t:'',id:''};$('jnR').value=$('jnX').value=$('jnT').value='';$('jnM').textContent='';save();renderJournal()}
+  else if(b.id=='jnMore'){jnMax+=20;listJournal()}
+  else if(d.jo){jnOpen=jnOpen==d.jo?null:d.jo;jnSure=null;listJournal()}
+  else if(d.je){const J=main.jd,e=main.journal.find(y=>y.id==d.je);if(!J.id&&(J.t.trim()||J.x.trim())){$('jnM').textContent='Save the entry you are writing first.'}else{main.jd={r:e.r,x:e.x,t:e.t,id:e.id};$('jnM').textContent='';save();renderJournal()}$('jnF').scrollIntoView({block:'nearest'})}
+  else if(d.jm){const e=main.journal.find(y=>y.id==d.jm);addVerse(e.r,e.x);save();render()}
+  else if(d.jd){if(jnSure==d.jd){main.journal=main.journal.filter(y=>y.id!=d.jd);if(main.jd.id==d.jd)main.jd={r:'',x:'',t:'',id:''};jnSure=null;save();render()}else{jnSure=d.jd;listJournal()}}
   else if(d.vok)scoreVerse(d.vok=='1');
   else if(d.vs){vsSel=d.vs;vsMode=0;renderFaith();$('vsP').scrollIntoView({block:'nearest'})}
   else if(b.id=='budLock'){open$=false;renderBudget()}
@@ -675,6 +705,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();if(e.target.id=='calF')return connect();
+  if(e.target.id=='jnF')return saveJournal();
   if(e.target.id=='vsF'){const t=$('vsR').value.trim(),x=$('vsT').value.trim().replace(/\s+/g,' ');if(!t||!x){$('vsM').textContent='Add both the reference and the verse.';return}document.activeElement.blur();addVerse(t,x);$('vsR').value=$('vsT').value='';$('vsM').textContent='';$('vsD').open=false;vsSel=null;vsMode=0;save();render();return}
   if(e.target.id=='budAdd'){const a=Math.round(+$('budA').value*100)/100,c=$('budC').value;document.activeElement.blur();if(a>0)setMain(m=>m.budget.log.push({id:uid(),d:key(now),a,c}));return}
   const i=e.target.querySelector('input'),v=i.value.trim(),a=e.target.dataset.add;if(!v)return;i.value='';
@@ -691,6 +722,8 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
+  if(t.id=='jnS'){listJournal();return}
+  if({jnR:1,jnX:1,jnT:1}[t.id]){main.jd[{jnR:'r',jnX:'x',jnT:'t'}[t.id]]=t.value;save();return}
   if(t.id=='gNote'){(logOn(key(now))||G()).note=t.value;save()}
   else if(t.dataset.i!==undefined&&t.tagName=='INPUT'){main.top[+t.dataset.i]=t.value;save()}
   else if(['note','book','word','bibleW','proteinG','outG'].includes(t.id)){main[t.id]=t.value;save()}
@@ -710,7 +743,7 @@ document.addEventListener('change',e=>{const t=e.target,nn=v=>v===''?null:Math.m
   if(t.dataset.name){const n=t.value.trim();if(n)G().names[t.dataset.name]=n;else delete G().names[t.dataset.name];save();setTimeout(render,60)}});
 
 function dictate(id){
-  const box=$(id),say=$(id=='gNote'?'gMsg':'said'),R=window.SpeechRecognition||window.webkitSpeechRecognition,fail=()=>{box.focus();say.textContent='Tap the text box, then use the microphone key on your iPad keyboard.'};
+  const box=$(id),say=$({gNote:'gMsg',jnT:'jnM'}[id]||'said'),R=window.SpeechRecognition||window.webkitSpeechRecognition,fail=()=>{box.focus();say.textContent='Tap the text box, then use the microphone key on your iPad keyboard.'};
   if(!R)return fail();
   try{const r=new R();r.lang='en-US';r.onresult=e=>{box.value+=(box.value?(id=='dump'?'\n':' '):'')+e.results[0][0].transcript;box.dispatchEvent(new Event('input',{bubbles:true}));say.textContent=''};r.onerror=fail;r.start();say.textContent='Listening…'}catch(e){fail()}
 }
