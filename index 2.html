@@ -94,6 +94,7 @@ form.add{display:flex;gap:8px;margin:10px 0 0}form.add button{flex:none}.row but
 <div class="c s5 wide"><div class="hero"><div><div id="dow"></div><div class="date" id="date"></div><strong id="hi"></strong><div id="next" class="empty"></div></div><div class="ring" id="ring"></div></div><small id="left"></small><div class="bar"><i id="yearB"></i></div></div>
 <div class="c wide"><h2>Clear your head <span>one thought per line</span></h2><textarea id="dump" rows="4" placeholder="dentist tue 4pm&#10;buy flowers&#10;remove dentist"></textarea><div class="ctr"><button data-mic="dump" aria-label="Dictate">🎙</button><button data-chip="call Mom sat 10am">call Mom sat 10am</button><button class="hot" id="sort">Sort it →</button></div><small id="chatM" role="status" style="color:var(--hd)"></small><small id="said" role="status"></small><div id="rm"></div></div>
 <div class="c s3"><h2>Top 3 <span id="topN"></span></h2><div id="top3"></div></div>
+<div class="c s12" id="rt"><h2>Routine <span id="rtN"></span></h2><div class="ctr" style="margin-top:0"><button id="rtAm" data-rtv="am">Morning</button><button id="rtPm" data-rtv="pm">Tonight</button><button id="rtMode" style="margin-left:auto"></button></div><div id="rtS" role="status" style="margin:10px 0 2px"></div><div id="rtL"></div><form class="add" id="rtF"><input id="rtFirst" placeholder="First task tomorrow" aria-label="First task tomorrow"><button>Save</button></form></div>
 <div class="c"><h2>Today's plan <span id="planN"></span></h2><div id="plan"></div><form class="add" data-add="plan"><input placeholder="Add to today: lunch 1pm" aria-label="Add to today"><button>Add</button></form></div>
 <div class="c s3"><h2>Water <span>a gallon a day</span></h2><div class="ctr" style="flex-wrap:nowrap;align-items:center"><div class="jug"><i id="jug"></i><b>¾</b><b>½</b><b>¼</b></div><div><div class="num" id="water"></div><small id="waterS"></small></div></div><div class="ctr"><button class="hot" data-n="oz" data-d="8">+8</button><button class="hot" data-n="oz" data-d="16">+16</button><button class="hot" data-n="oz" data-d="32">+32</button><button data-n="oz" data-d="-8">−8</button></div></div>
 <div class="c s5"><h2>Last night's sleep <span id="sleepAvg"></span></h2><div class="ctr"><div class="num" id="sleep"></div><button data-n="sleep" data-d="-0.5">−</button><button class="hot" data-n="sleep" data-d="0.5">+</button></div><div class="flds" style="grid-template-columns:1fr 1fr;margin:8px 0 0"><label>Fell asleep<input id="slB" type="time"></label><label>Woke up<input id="slW" type="time"></label></div><small id="slM"></small><div class="spark" id="spark"></div><h3 id="scrL"></h3><div class="ctr" style="margin-top:4px"><input id="scr" type="time" aria-label="Time screens were put away" style="width:130px"><button id="scrNow">Now</button><small id="scrA"></small></div></div>
@@ -142,8 +143,7 @@ form.add{display:flex;gap:8px;margin:10px 0 0}form.add button{flex:none}.row but
 <section class="view" id="notes"><div class="c s12"><h2>Notes</h2><textarea id="note" rows="16" placeholder="Anything you want to keep" aria-label="Notes"></textarea></div></section>
 <section class="view" id="me"><div class="c s6"><h2>Color</h2><div class="ctr" id="colors"></div></div><div class="c s6"><h2>Work calendar <span id="calS">Not connected</span></h2><form class="add" id="calF"><input id="calU" type="url" placeholder="Paste your script link ending in /exec" aria-label="Calendar script link"><button>Connect</button></form></div><div class="c s12"><h2>WHOOP <span id="whS">Not connected</span></h2><small id="whM"></small><div class="ctr"><a class="lnk" id="whL" target="_blank" rel="noopener">Connect WHOOP</a></div></div><div class="c s12"><h2>From your Claude chat <span id="chatS"></span></h2><div id="chatL"></div><div class="ctr"><button id="chatGo">Check now</button></div></div><div class="c s12"><h2>Saving</h2>Saved on this device only. Clearing website data will erase it.</div></section>
 </main>
-<script>
-const $=id=>document.getElementById(id);
+<script>const $=id=>document.getElementById(id);
 const DN=['sun','mon','tue','wed','thu','fri','sat'];
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -160,7 +160,7 @@ try{const s=JSON.parse(get('planner'));if(s){main={...blank(),...s.main};days=s.
 
 // decimals like 16.9 + 16.9 + 16.9 would otherwise show as 50.699999999999996
 const r1=(n,m=10)=>Math.round((+n||0)*m)/m;
-const day=k=>{const d={w:null,slBy:'',runBy:'',prayed:{},verses:[],protein:0,insta:null,out:0,run:0,done:{},hab:{},water:0,sleep:0,move:0,pages:0,bible:false,mood:-1,energy:-1,line:'',topDone:[],...days[k]};if(d.oz===undefined)d.oz=(d.water||0)*8;for(const f of['oz','protein','pages','sleep','run'])d[f]=r1(d[f],f=='sleep'?100:10);return d};
+const day=k=>{const d={rt:{},w:null,slBy:'',runBy:'',prayed:{},verses:[],protein:0,insta:null,out:0,run:0,done:{},hab:{},water:0,sleep:0,move:0,pages:0,bible:false,mood:-1,energy:-1,line:'',topDone:[],...days[k]};if(d.oz===undefined)d.oz=(d.water||0)*8;for(const f of['oz','protein','pages','sleep','run'])d[f]=r1(d[f],f=='sleep'?100:10);return d};
 const today=()=>day(key(now));
 const save=()=>put('planner',JSON.stringify({main,days}));
 const setMain=f=>{f(main);save();render()};
@@ -187,7 +187,7 @@ function parse(text,fallbackToday){
 }
 const place=p=>{if(p.date||p.repeat){main.events.push(p);return true}main.tasks.push({id:p.id,t:p.t,done:''});return false};
 const SPLIT=[
- ['Push',[['Flat dumbbell press',4,6,10],['Incline machine or Smith press',3,8,12],['Seated dumbbell shoulder press',3,8,10],['Lateral raise',3,12,15],['Triceps pushdown',3,10,12]]],
+ ['Push',[['Machine chest press',4,6,10],['Incline machine or Smith press',3,8,12],['Seated dumbbell shoulder press',3,8,10],['Lateral raise',3,12,15],['Triceps pushdown',3,10,12]]],
  ['Pull',[['Pull-ups or pulldown',4,6,10],['Chest-supported row',3,8,10],['Single-arm cable row',3,10,12],['Rear delt fly',3,12,15],['Dumbbell curl',3,10,12]]],
  ['Legs',[['Squat, hack squat or leg press',4,6,10],['Romanian deadlift',3,8,10],['Leg extension',3,10,15],['Leg curl',3,10,15],['Calf raise',3,10,15]]],
  ['Chest & back',[['Incline dumbbell press',4,8,10],['Cable row',4,8,10],['Cable or machine fly',3,12,15],['Wide-grip pulldown',3,10,12]]],
@@ -389,6 +389,7 @@ function applyMail(title){
   if(op=='answered'){const w=wordsOf(v),x=main.prayers.find(x=>!x.ans&&w.length&&w.every(a=>wordsOf(x.t).some(b=>b.startsWith(a))));if(!x)return null;x.ans=k;return'Answered: '+x.t}
   if(op=='verse'){const i=v.indexOf(';');if(i<1||!v.slice(i+1).trim())return null;addVerse(v.slice(0,i).trim(),v.slice(i+1).trim());return'Verse added: '+v.slice(0,i).trim()}
   if(op=='journal'){const i=v.indexOf(';'),rf=i<0?'':v.slice(0,i).trim(),tx=i<0?v:v.slice(i+1).trim();if(!tx)return null;main.journal.push({id:uid(),d:k,at:Date.now(),r:rf,x:'',t:tx});return'Journal entry'+(rf?': '+rf:'')}
+  if(op=='first'){if(k!=eve())return null;setFirst(v);return'First task for tomorrow: '+v}
   if(op=='goal'){main.goals.push({id:uid(),t:v,done:false});return'Goal: '+v}
   if(op=='top'){const i=main.top.findIndex(x=>!x);if(i<0)main.tasks.push({id:uid(),t:v,done:''});else main.top[i]=v;return(i<0?'On your list: ':'Top 3: ')+v}
   if(op=='done'){const w=v.toLowerCase(),x=main.tasks.find(x=>!x.done&&x.t.toLowerCase().includes(w));if(x){x.done=k;return'Checked off '+x.t}const e=eventsOn(new Date(k+'T12:00')).find(e=>!e.gym&&e.t.toLowerCase().includes(w));if(!e)return null;d.done[e.id]=true;put1();return'Checked off '+e.t}
@@ -484,6 +485,48 @@ function applyWhoop(w){
     const rm=d.w.wo.filter(x=>runish(x.s)).reduce((a,x)=>a+x.m,0);if(rm&&(d.runBy=='w'||!d.run&&d.runBy!='me')){d.run=rm;d.runBy='w'}
     if(JSON.stringify(d)!=was){days[k]=d;changed=true}});
   if(changed)save()}
+// Routine: morning, rough morning and tonight. Tonight's ticks stay with the evening they belong to, even after midnight.
+let rtV=null;
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},hhmm=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(Math.round(n)%60).padStart(2,'0');
+const eve=()=>key(addDays(now,now.getHours()<4?-1:0)),morrow=()=>addDays(now,now.getHours()<4?0:1);
+const usualWake=()=>{const l=[];for(let i=1;i<15;i++){const w=day(key(addDays(now,-i))).wake;if(w)l.push(mins(w))}l.sort((x,y)=>x-y);return l.length<3?null:l[Math.floor(l.length/2)]};
+// the task picked last night becomes today's number 1; an unfinished one it replaces goes to the list
+function rollTop(){
+  for(let i=1;i<4;i++){const k=key(addDays(now,-i)),d=day(k),R=d.rt;if(!R.first)continue;if(R.ap)return;
+    const old=main.top[0],was=[1,2,3,4,5,6,7].some(n=>day(key(addDays(now,-n))).topDone.includes(0));
+    if(old&&old!=R.first&&old!=R.apT&&!was&&!main.tasks.some(x=>!x.done&&x.t==old))main.tasks.push({id:uid(),t:old,done:''});
+    main.top[0]=R.first;d.rt={...R,ap:true,apT:R.first};days[k]=d;save();return}}
+function renderRoutine(){
+  const h=now.getHours(),t=today(),R=t.rt,v=rtV||(h>=4&&h<15?'am':'pm'),sh=shifts.find(s=>s.date==key(now)),u=usualWake(),wk=t.wake?mins(t.wake):null;
+  let why='';if(wk!==null){if(u!==null&&wk-u>=60)why='You woke up '+Math.round((wk-u)/5)*5+' min later than usual';else if(sh&&mins(sh.time)>wk&&mins(sh.time)-wk<60)why='Work starts '+(mins(sh.time)-wk)+' min after you woke up'}
+  const short=R.mode?R.mode=='short':!!why,one=main.top[0],E=day(eve()).rt;
+  $('rtAm').className=v=='am'?'on':'';$('rtPm').className=v=='pm'?'on':'';$('rtF').style.display=v=='pm'?'':'none';
+  $('rtMode').style.display=v=='am'?'':'none';$('rtMode').textContent=short?'Do the full morning':'Rough morning';$('rtMode').dataset.rtmode=short?'full':'short';
+  let L,s;
+  if(v=='am'){
+    const bOver=main.bibleDay>PLAN&&!t.bible,bd=t.bibleN||planDay(),task=n=>[R.m3,'m3',one?n+' on: '+one:'Pick your one thing and start it',one?'Just the first small piece. Starting is what counts.':'Type it in the first line of Top 3.'];
+    L=short?[[R.m1,'m1','Drink a glass of water and pray for a minute','2 min · adds 16 oz of water'],task('5 minutes')]
+      :[[R.m1,'m1','Drink a glass of water, make your bed, get dressed','5 min · adds 16 oz of water'],bOver?[R.m2,'m2','Read a chapter you pick','9 min']:[t.bible,'bible','Read '+READ[bd-1],'About 10 min · checks off Bible day '+bd],task('9 minutes')];
+    s=[wk!==null?(t.slBy=='w'?'WHOOP has you up at ':'Up at ')+nice(t.wake)+'.':(whoop&&whoop.ok?'WHOOP has not sent your wake-up time yet.':'')+(u!==null?' You usually get up around '+nice(hhmm(u))+'.':''),sh?'Work at '+nice(sh.time)+'.':'',short&&!R.mode?why+', so here is the short version.':short?'Just these two. The rest can wait.':wk!==null&&h*60+now.getMinutes()<wk+30?'Done by '+nice(hhmm(wk+30))+' if you start now.':''];
+    if(L.every(x=>x[0]))s=['Morning done. Nice work.'];
+  }else{
+    const m=morrow(),ev=eventsOn(m),W=ev.find(e=>e.cal),g=ev.find(e=>e.gym&&!logOn(key(m))),soc=ev.find(e=>/^soccer/i.test(e.t)),and=l=>l.length>2?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l.join(' and ');
+    L=[[E.e1,'e1','Lay out '+and([W&&'work',g&&'gym',soc&&'soccer'].filter(Boolean).concat(W||g||soc?[]:['tomorrow’s']))+' clothes','1 min'],
+      [E.e2,'e2','Pack your bag: '+and(['water bottle',W&&'work things',g&&'gym shoes',soc&&'soccer cleats'].filter(Boolean)),'2 min'],
+      [E.e4,'e4','Set up breakfast with about 30 g of protein','1 min'],
+      [!!E.first,'e3','Pick tomorrow’s first task','1 min · becomes number 1 in your Top 3']];
+    s=['Tomorrow: '+(ev.length?ev.slice(0,4).map(e=>e.t.replace(/ \(until.*$/,'')+(e.time?' at '+nice(e.time):'')).join(', '):'nothing planned yet')+'.',u!==null&&h>=4?'You usually wake up around '+nice(hhmm(u))+', so aim to be asleep by '+nice(hhmm(u-480+1440))+'.':''];
+    if(L.every(x=>x[0]))s=['Tomorrow is set.',...s];
+    fill('rtFirst',E.first||'')}
+  $('rtN').textContent=L.filter(x=>x[0]).length+' of '+L.length;$('rtS').textContent=s.filter(Boolean).join(' ');
+  $('rtL').innerHTML=L.map(x=>row(x[0],`data-rt="${x[1]}"`,x[2],x[3])).join('')}
+function tapRoutine(id){
+  if(id=='bible'){if(today().bible||main.bibleDay<=PLAN)toggleBible();return}
+  if(id=='e3'){$('rtFirst').focus();return}
+  const k=id[0]=='e'?eve():key(now),d=day(k),on=!d.rt[id];
+  if(id=='m3'&&on&&!main.top[0]){$('top0').focus();return}
+  d.rt={...d.rt,[id]:on};if(id=='m1')d.oz=Math.max(0,r1(d.oz+(on?16:-16)));days[k]=d;save();render()}
+function setFirst(v){const k=eve(),d=day(k);d.rt={...d.rt,first:v.trim(),ap:false};days[k]=d;save()}
 function renderWhoop(){
   const k=key(now),yk=key(addDays(now,-1)),has=w=>w&&(w.rec!==null||w.strain!==null||w.perf!==null||w.wo.length),w=has(day(k).w)?day(k).w:has(day(yk).w)?day(yk).w:null;
   $('whC').style.display=w?'':'none';$('whS').textContent=whoop&&whoop.ok?'Connected':get('calUrl')?'Not connected':'Connect your work calendar first';
@@ -526,7 +569,7 @@ function streak(id){let n=0,d=now;if(!day(key(d)).hab[id])d=addDays(d,-1);while(
 const daysSince=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(y,m-1,d))/864e5)};
 
 function render(){
-  planGym();const t=today(),k=key(now),bDay=t.bibleN||planDay(),bOver=main.bibleDay>PLAN&&!t.bible,ev=bOver?eventsOn(now):[{id:'bible-'+k,t:'Bible time · Day '+bDay,time:null,bible:true},...eventsOn(now)],isDone=e=>e.bible?t.bible:t.done[e.id],h=now.getHours();
+  planGym();rollTop();const t=today(),k=key(now),bDay=t.bibleN||planDay(),bOver=main.bibleDay>PLAN&&!t.bible,ev=bOver?eventsOn(now):[{id:'bible-'+k,t:'Bible time · Day '+bDay,time:null,bible:true},...eventsOn(now)],isDone=e=>e.bible?t.bible:t.done[e.id],h=now.getHours();
   document.documentElement.style.setProperty('--a',main.color);
   $('clock').innerHTML=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'<br>'+now.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
   $('dow').textContent=now.toLocaleDateString('en-US',{weekday:'long'});
@@ -577,7 +620,7 @@ function render(){
   const wd=weekDays(),pg=+main.proteinG||0,og=+main.outG||0,out=wd.reduce((a,d)=>a+day(key(d)).out,0);
   $('foodN').textContent=t.protein>=pg?'protein goal met':r1(pg-t.protein)+'g to go';$('protein').innerHTML=t.protein+'<small> g</small>';$('proteinB').style.width=(pg?Math.min(100,t.protein/pg*100):0)+'%';
   $('out').innerHTML=out+`<small>/${og}</small>`;fill('proteinG',main.proteinG);fill('outG',main.outG);
-  renderWhoop();renderSleep();renderAudit();renderFaith();renderMail();renderInsta();renderLog();renderBudget();renderScreen();renderGym();week();
+  renderRoutine();renderWhoop();renderSleep();renderAudit();renderFaith();renderMail();renderInsta();renderLog();renderBudget();renderScreen();renderGym();week();
 }
 
 const H0=6,PX=48;let weekOff=0;
@@ -671,6 +714,9 @@ document.addEventListener('click',e=>{
     else{const L=w=='all'?f.list:[f.list[+w]];L.forEach(doRm);$('said').textContent='Removed '+(L.length>1?L.length+' things':L[0].t+' ('+L[0].l+')')+'.'}
     save();render();renderRm();return}
   if(d.mic)return dictate(d.mic);
+  if(d.rt)return tapRoutine(d.rt);
+  if(d.rtv){rtV=d.rtv;renderRoutine();return}
+  if(d.rtmode)return setDay(x=>x.rt={...x.rt,mode:d.rtmode});
   if(d.chip){$('dump').value+=($('dump').value?'\n':'')+d.chip;return}
   if(b.id=='bibleB'||(d.ev&&d.ev.startsWith('bible-'))){if(today().bible||main.bibleDay<=PLAN)toggleBible()}
   else if(b.id=='gDone')finishGym();
@@ -729,6 +775,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();if(e.target.id=='calF')return connect();
   if(e.target.id=='jnF')return saveJournal();
+  if(e.target.id=='rtF'){$('rtFirst').blur();return}
   if(e.target.id=='vsF'){const t=$('vsR').value.trim(),x=$('vsT').value.trim().replace(/\s+/g,' ');if(!t||!x){$('vsM').textContent='Add both the reference and the verse.';return}document.activeElement.blur();addVerse(t,x);$('vsR').value=$('vsT').value='';$('vsM').textContent='';$('vsD').open=false;vsSel=null;vsMode=0;save();render();return}
   if(e.target.id=='budAdd'){const a=Math.round(+$('budA').value*100)/100,c=$('budC').value;document.activeElement.blur();if(a>0)setMain(m=>m.budget.log.push({id:uid(),d:key(now),a,c}));return}
   const i=e.target.querySelector('input'),v=i.value.trim(),a=e.target.dataset.add;if(!v)return;i.value='';
@@ -759,6 +806,7 @@ document.addEventListener('change',e=>{const t=e.target,nn=v=>v===''?null:Math.m
   if(t.dataset.h){const f=t.dataset.h;put1(logSel,f,f=='screen'?t.value:f=='insta'?nn(t.value):nn(t.value)||0);setTimeout(render,60)}
   if(t.dataset.lim!==undefined){main.budget.snap.cats[+t.dataset.lim].l=nn(t.value)||0;save();setTimeout(()=>renderBudget(true),60)}
   if(t.id=='budInc'){main.budget.snap.income=nn(t.value)||0;save();setTimeout(()=>renderBudget(true),60)}
+  if(t.id=='rtFirst'){setFirst(t.value);setTimeout(render,60)}
   if(t.id=='instaG'){main.instaG=nn(t.value)||0;save();renderInsta()}
   if(t.id=='scr'){setScreen(t.value);renderScreen()}
   if(['bibleW','proteinG','outG'].includes(t.id))render();
